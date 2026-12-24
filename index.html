@@ -3539,6 +3539,39 @@
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       });
     }
+  </script><script>
+(function () {
+  var h = location.hash.slice(1);
+  if (h.indexOf('add=1') !== 0) return;
+  var q = new URLSearchParams(h);
+  var date = q.get('date') || '';
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
+  var ym = date.split('-');
+  var want = ym[0] + '년 ' + parseInt(ym[1], 10) + '월';
+  history.replaceState(history.state, '', location.pathname + location.search);
+  function $(id) { return document.getElementById(id); }
+  var tries = 0;
+  while ($('monthLabel').textContent !== want && tries < 60) {
+    var cur = $('monthLabel').textContent.match(/(\d+)년 (\d+)월/);
+    var curV = cur[1] * 12 + +cur[2];
+    var wantV = ym[0] * 12 + +ym[1];
+    $(curV < wantV ? 'nextMonthBtn' : 'prevMonthBtn').click();
+    tries++;
+  }
+  setTimeout(function () {
+    var cell = document.querySelector('.cal-cell[data-date="' + date + '"]');
+    if (!cell) return;
+    cell.click();
+    setTimeout(function () {
+      $('toggleAddSchedBtn').click();
+      $('schedTitleInput').value = (q.get('title') || '').slice(0, 60);
+      if (/^\d{2}:\d{2}$/.test(q.get('time') || '')) $('schedTimeInput').value = q.get('time');
+      $('schedMemoInput').value = (q.get('memo') || '').slice(0, 120);
+      var a = q.get('alarm'), sel = $('schedAlarmSelect');
+      if (a && Array.prototype.some.call(sel.options, function (o) { return o.value === a; })) sel.value = a;
+    }, 400);
+  }, 300);
+})();
   </script>
 </body>
 </html>
