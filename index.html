@@ -1,0 +1,3544 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>월간 스케쥴</title>
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="description" content="직원 공유용 월간 근무 스케쥴 및 공휴일 달력" />
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="월간 스케쥴" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --bg-elevated: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-sheet: #ffffff;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --warning: #d97706;
+      --warning-soft: #fffbeb;
+      --sun: #dc2626;
+      --sat: #2563eb;
+      --today-ring: #2563eb;
+      --today-bg: #eff6ff;
+      --selected-ring: #0f172a;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 -8px 32px rgba(15, 23, 42, 0.16);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --radius-xl: 24px;
+      --backdrop: rgba(15, 23, 42, 0.48);
+
+      /* Shift Badge Colors (Light) */
+      --shift-a9-bg: #fef08a; --shift-a9-fg: #713f12; --shift-a9-bd: #eab308;
+      --shift-a7-bg: #bae6fd; --shift-a7-fg: #0c4a6e; --shift-a7-bd: #0284c7;
+      --shift-e-bg:  #99f6e4; --shift-e-fg:  #115e59; --shift-e-bd:  #0d9488;
+      --shift-d-bg:  #e0e7ff; --shift-d-fg:  #312e81; --shift-d-bd:  #6366f1;
+      --shift-p-bg:  #f3e8ff; --shift-p-fg:  #581c87; --shift-p-bd:  #9333ea;
+      --shift-ju-bg: #bbf7d0; --shift-ju-fg: #14532d; --shift-ju-bd: #22c55e;
+      --shift-mu-bg: #fed7aa; --shift-mu-fg: #7c2d12; --shift-mu-bd: #f97316;
+      --shift-go-bg: #fecaca; --shift-go-fg: #7f1d1d; --shift-go-bd: #ef4444;
+      --shift-ny-bg: #fbcfe8; --shift-ny-fg: #831843; --shift-ny-bd: #ec4899;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --bg-elevated: #111827;
+      --bg-subtle: #1e293b;
+      --bg-sheet: #131c2e;
+      --text: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --border: #263248;
+      --border-strong: #334155;
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --primary-soft: rgba(59, 130, 246, 0.16);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.15);
+      --success: #34d399;
+      --success-soft: rgba(52, 211, 153, 0.15);
+      --warning: #fbbf24;
+      --warning-soft: rgba(251, 191, 36, 0.15);
+      --sun: #f87171;
+      --sat: #60a5fa;
+      --today-ring: #3b82f6;
+      --today-bg: rgba(59, 130, 246, 0.16);
+      --selected-ring: #f8fafc;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.45);
+      --shadow-lg: 0 -10px 36px rgba(0, 0, 0, 0.6);
+      --backdrop: rgba(2, 6, 23, 0.72);
+
+      /* Shift Badge Colors (Dark) */
+      --shift-a9-bg: #713f12; --shift-a9-fg: #fef08a; --shift-a9-bd: #ca8a04;
+      --shift-a7-bg: #075985; --shift-a7-fg: #e0f2fe; --shift-a7-bd: #38bdf8;
+      --shift-e-bg:  #115e59; --shift-e-fg:  #ccfbf1; --shift-e-bd:  #2dd4bf;
+      --shift-d-bg:  #312e81; --shift-d-fg:  #e0e7ff; --shift-d-bd:  #818cf8;
+      --shift-p-bg:  #581c87; --shift-p-fg:  #f3e8ff; --shift-p-bd:  #c084fc;
+      --shift-ju-bg: #14532d; --shift-ju-fg: #bbf7d0; --shift-ju-bd: #4ade80;
+      --shift-mu-bg: #7c2d12; --shift-mu-fg: #ffedd5; --shift-mu-bd: #fb923c;
+      --shift-go-bg: #7f1d1d; --shift-go-fg: #fecaca; --shift-go-bd: #f87171;
+      --shift-ny-bg: #831843; --shift-ny-fg: #fce7f3; --shift-ny-bd: #f472b6;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", "Segoe UI", Roboto, sans-serif;
+      line-height: 1.3;
+      overscroll-behavior: none;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    .app {
+      max-width: 720px;
+      margin: 0 auto;
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding: max(6px, env(safe-area-inset-top)) 6px 0;
+      overflow: hidden;
+      gap: 5px;
+    }
+
+    /* Floating Alarm Banner */
+    .alarm-banner {
+      position: fixed;
+      top: 8px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-140%);
+      width: calc(100% - 16px);
+      max-width: 680px;
+      background: linear-gradient(135deg, #dc2626, #ea580c);
+      color: #fff;
+      border-radius: var(--radius-lg);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 12px 32px rgba(220, 38, 38, 0.38);
+      z-index: 3000;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .alarm-banner.active {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+      animation: pulseBanner 1.4s ease-in-out infinite;
+    }
+    @keyframes pulseBanner {
+      0%, 100% { box-shadow: 0 12px 30px rgba(220, 38, 38, 0.38); }
+      50% { box-shadow: 0 12px 42px rgba(234, 88, 12, 0.62); }
+    }
+    .alarm-banner-info { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .alarm-banner-icon { font-size: 20px; flex-shrink: 0; animation: ringBell 0.9s ease-in-out infinite; }
+    @keyframes ringBell {
+      0%, 100% { transform: rotate(0deg); }
+      20% { transform: rotate(18deg); }
+      40% { transform: rotate(-16deg); }
+      60% { transform: rotate(10deg); }
+      80% { transform: rotate(-8deg); }
+    }
+    .alarm-banner-text { min-width: 0; }
+    .alarm-banner-title { font-weight: 800; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .alarm-banner-sub { font-size: 11.5px; opacity: 0.92; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .btn-stop-alarm {
+      background: #fff;
+      color: #b91c1c;
+      border: none;
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-weight: 800;
+      font-size: 12.5px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Ultra-Slim Header */
+    .header {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 7px 10px;
+      box-shadow: var(--shadow-sm);
+      flex-shrink: 0;
+    }
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .brand-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #2563eb, #0d9488);
+      color: #fff;
+      font-weight: 800;
+      font-size: 11.5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.15;
+    }
+    .brand-sub {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      line-height: 1.1;
+      margin-top: 1px;
+    }
+    .live-clock {
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 10.5px;
+    }
+    .header-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .icon-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .icon-btn:active { transform: scale(0.93); }
+    .icon-btn svg { width: 15px; height: 15px; }
+
+    /* Compact Month Switcher Row */
+    .month-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+    }
+    .month-nav { display: flex; align-items: center; gap: 4px; }
+    .month-nav-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-weight: 800;
+      font-size: 15px;
+      color: var(--text);
+    }
+    .month-label {
+      font-size: 15px;
+      font-weight: 800;
+      min-width: 96px;
+      text-align: center;
+      letter-spacing: -0.02em;
+    }
+    .month-bar-right { display: flex; align-items: center; gap: 4px; }
+    .pill-btn {
+      height: 26px;
+      padding: 0 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .pill-btn.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .pill-btn:active { transform: scale(0.95); }
+
+    /* Slim Single-Row Monthly Summary Strip */
+    .summary-strip {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 5px 4px;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 1px;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+    }
+    .sum-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.1;
+      border-right: 1px solid var(--border);
+    }
+    .sum-item:last-child { border-right: none; }
+    .sum-num { font-size: 13.5px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .sum-num.blue { color: var(--primary); }
+    .sum-num.amber { color: var(--warning); }
+    .sum-num.pink { color: #db2777; }
+    .sum-num.green { color: var(--success); }
+    .sum-num.indigo { color: #6366f1; }
+    [data-theme="dark"] .sum-num.pink { color: #f472b6; }
+    [data-theme="dark"] .sum-num.indigo { color: #a5b4fc; }
+    .sum-lbl { font-size: 9.5px; font-weight: 600; color: var(--text-muted); margin-top: 1px; white-space: nowrap; }
+
+
+    /* Full-Height Flex Calendar Card (fits entire month with zero scroll) */
+    .calendar-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-subtle);
+      flex-shrink: 0;
+    }
+    .weekday {
+      text-align: center;
+      padding: 5px 0;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .weekday.sun { color: var(--sun); }
+    .weekday.sat { color: var(--sat); }
+
+    .cal-grid {
+      flex: 1;
+      min-height: 0;
+      min-width: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      grid-auto-rows: minmax(86px, 1fr);
+    }
+    .cal-cell {
+      min-width: 0;
+      min-height: 0;
+      height: 100%;
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 6px 3.5px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: flex-start;
+      gap: 5px;
+      cursor: pointer;
+      position: relative;
+      background: var(--bg-elevated);
+      transition: background 0.12s;
+      user-select: none;
+      overflow: hidden;
+      box-sizing: border-box;
+    }
+    .cal-cell:nth-child(7n) { border-right: none; }
+    .cal-cell.last-row { border-bottom: none; }
+    .cal-cell:hover { background: var(--bg-subtle); }
+    .cal-cell:active { background: var(--primary-soft); }
+    .cal-cell.empty {
+      background: var(--bg-subtle);
+      opacity: 0.42;
+      cursor: default;
+    }
+    .cal-cell.today { background: var(--today-bg); }
+    .cal-cell.selected {
+      box-shadow: inset 0 0 0 2px var(--selected-ring);
+      z-index: 2;
+    }
+
+    /* Row 1: Date (left) + Overtime badge (right) */
+    .cell-top {
+      width: 100%;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2px;
+      flex-shrink: 0;
+      height: 20px;
+      overflow: hidden;
+    }
+    .day-num {
+      font-size: 10.5px;
+      font-weight: 700;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 2px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .cal-cell.sun .day-num { color: var(--sun); }
+    .cal-cell.sat .day-num { color: var(--sat); }
+
+    .cal-cell.holiday .day-num { color: var(--sun); }
+    .cal-cell.holiday.today .day-num {
+      background: var(--sun);
+      color: #fff;
+      font-weight: 800;
+    }
+    .holiday-mini {
+      font-size: 8.5px;
+      font-weight: 700;
+      line-height: 1.1;
+      color: var(--sun);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+      flex-shrink: 1;
+      min-width: 0;
+    }
+    .cell-shift {
+      gap: 3px;
+    }
+    .day-holiday-banner {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 11px;
+      border-radius: 10px;
+      background: var(--danger-soft);
+      border: 1px solid rgba(220, 38, 38, 0.35);
+      color: var(--sun);
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .cal-cell.today .day-num {
+      background: var(--today-ring);
+      color: #fff;
+      font-weight: 800;
+    }
+
+    .ot-mini-top {
+      font-size: 9px;
+      font-weight: 800;
+      line-height: 1;
+      color: var(--warning);
+      background: var(--warning-soft);
+      border: 1px solid rgba(217, 119, 6, 0.35);
+      border-radius: 4px;
+      padding: 1.5px 3px;
+      letter-spacing: -0.04em;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Row 2: Shift Code Badge (left-aligned below date/OT) */
+    .cell-shift {
+      width: 100%;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .shift-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+      padding: 2px 5px;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      border: 1px solid transparent;
+      line-height: 1.15;
+      text-align: center;
+      white-space: nowrap;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Row 3: Personal Schedule Title (max 1 item, cleanly truncated) */
+    .cell-event {
+      width: 100%;
+      min-width: 0;
+      margin-top: auto;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .cell-sched-pill {
+      display: block;
+      width: 100%;
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1.3;
+      padding: 3px 4.5px;
+      border-radius: 5px;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      box-sizing: border-box;
+    }
+    .shift-a9 { background: var(--shift-a9-bg); color: var(--shift-a9-fg); border-color: var(--shift-a9-bd); }
+    .shift-a7 { background: var(--shift-a7-bg); color: var(--shift-a7-fg); border-color: var(--shift-a7-bd); }
+    .shift-e  { background: var(--shift-e-bg);  color: var(--shift-e-fg);  border-color: var(--shift-e-bd); }
+    .shift-d  { background: var(--shift-d-bg);  color: var(--shift-d-fg);  border-color: var(--shift-d-bd); }
+    .shift-p  { background: var(--shift-p-bg);  color: var(--shift-p-fg);  border-color: var(--shift-p-bd); }
+    .shift-ju { background: var(--shift-ju-bg); color: var(--shift-ju-fg); border-color: var(--shift-ju-bd); }
+    .shift-mu { background: var(--shift-mu-bg); color: var(--shift-mu-fg); border-color: var(--shift-mu-bd); }
+    .shift-go { background: var(--shift-go-bg); color: var(--shift-go-fg); border-color: var(--shift-go-bd); }
+    .shift-ny { background: var(--shift-ny-bg); color: var(--shift-ny-fg); border-color: var(--shift-ny-bd); }
+
+    /* Tiny Dot Indicators for Personal Schedules */
+    .sched-dots-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2.5px;
+      min-height: 7px;
+      flex-shrink: 0;
+      margin-bottom: 1px;
+    }
+    .sched-dot {
+      width: 5.5px;
+      height: 5.5px;
+      border-radius: 50%;
+    }
+    .sched-dot-count {
+      font-size: 8.5px;
+      font-weight: 800;
+      color: var(--text-muted);
+      line-height: 1;
+    }
+
+    /* Slim Fixed Bottom Action Strip */
+    .bottom-dock {
+      flex-shrink: 0;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-bottom: none;
+      border-radius: 14px 14px 0 0;
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+      box-shadow: 0 -4px 14px rgba(15, 23, 42, 0.05);
+    }
+    .bottom-dock-inner {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .dock-btn {
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .dock-btn.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .dock-btn:active { transform: scale(0.96); }
+    .dock-btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+
+    /* Small Day Legend Grid inside Settings */
+    .legend-code {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 5px;
+      border-radius: 5px;
+      min-width: 28px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .alarm-chip {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: none;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .alarm-chip.off {
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+    }
+    .day-detail-hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      margin-bottom: 12px;
+    }
+    .day-detail-badge {
+      font-size: 18px;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 1.5px solid transparent;
+      flex-shrink: 0;
+    }
+    .day-detail-meta {
+      flex: 1;
+      min-width: 0;
+    }
+    .day-detail-time {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+    .day-detail-tags {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Tiny Overtime Badge on Calendar Cell */
+    .ot-mini {
+      font-size: 9px;
+      font-weight: 800;
+      line-height: 1;
+      color: var(--warning);
+      background: var(--warning-soft);
+      border-radius: 4px;
+      padding: 1px 4px;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    /* Overtime Chip Row inside Day Sheet */
+    .ot-card {
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      margin-bottom: 14px;
+    }
+    .ot-chip-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .ot-chip {
+      padding: 7px 4px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+    .ot-chip.active {
+      background: var(--warning-soft);
+      border-color: var(--warning);
+      color: var(--warning);
+      font-weight: 800;
+    }
+    .ot-input-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    /* Legend Editor Delete/Add Controls */
+    .legend-edit-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+    .legend-edit-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-subtle);
+    }
+    .legend-usage {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .legend-usage.used {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: transparent;
+    }
+    .legend-edit-row input {
+      flex: 1;
+      min-width: 0;
+      padding: 5px 7px;
+      font-size: 12.5px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      font-variant-numeric: tabular-nums;
+    }
+    .btn-trash {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--danger-soft);
+      background: var(--danger-soft);
+      color: var(--danger);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      font-size: 13px;
+    }
+    .btn-trash:active { transform: scale(0.92); }
+    .legend-add-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      margin-top: 6px;
+    }
+    .legend-add-row input {
+      padding: 7px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      font-size: 12.5px;
+    }
+    .sum-lbl { font-size: 9px; font-weight: 600; color: var(--text-muted); margin-top: 1px; white-space: nowrap; }
+    .sum-num { font-size: 12.5px; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+    /* Bottom Sheet / Modal */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: var(--backdrop);
+      z-index: 1200;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.24s ease, visibility 0.24s ease;
+    }
+    .sheet-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+    .sheet {
+      width: 100%;
+      max-width: 680px;
+      max-height: 90vh;
+      background: var(--bg-sheet);
+      border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      transform: translateY(100%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow: hidden;
+    }
+    .sheet-backdrop.open .sheet {
+      transform: translateY(0);
+    }
+    .sheet-handle-wrap {
+      padding: 10px 0 4px;
+      display: flex;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .sheet-handle {
+      width: 40px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--border-strong);
+    }
+    .sheet-header {
+      padding: 6px 18px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .sheet-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .sheet-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .sheet-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: none;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 18px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .sheet-body {
+      padding: 14px 18px 20px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      flex: 1;
+    }
+    .sheet-footer {
+      position: sticky;
+      bottom: 0;
+      padding: 10px 18px calc(12px + env(safe-area-inset-bottom));
+      background: var(--bg-sheet);
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .btn-sticky {
+      width: 100%;
+      height: 48px;
+      border-radius: 14px;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.28);
+    }
+    .btn-sticky:active { transform: scale(0.985); }
+
+    /* Form Controls inside Sheet */
+    .section-block {
+      margin-bottom: 18px;
+    }
+    .section-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .chip-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    .chip-btn {
+      padding: 9px 4px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+      transition: transform 0.1s, box-shadow 0.12s;
+    }
+    .chip-btn:active { transform: scale(0.95); }
+    .chip-btn.selected {
+      box-shadow: 0 0 0 2px var(--primary);
+      border-color: var(--primary);
+    }
+    .chip-btn.clear-btn {
+      color: var(--danger);
+      background: var(--danger-soft);
+      border-color: transparent;
+      font-size: 11.5px;
+      grid-column: span 2;
+    }
+    .mod-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .mod-chip {
+      flex: 1;
+      padding: 8px 6px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-subtle);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      color: var(--text-secondary);
+    }
+    .mod-chip.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+    .text-input, .textarea-input, .select-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+    .text-input:focus, .textarea-input:focus, .select-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+    .textarea-input {
+      min-height: 64px;
+      resize: vertical;
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* Schedule List */
+    .sched-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .sched-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+    }
+    .sched-color-bar {
+      width: 5px;
+      align-self: stretch;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+    .sched-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .sched-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .sched-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .sched-memo {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+      white-space: pre-wrap;
+    }
+    .sched-actions {
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .mini-btn {
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mini-btn.danger {
+      color: var(--danger);
+      border-color: var(--danger-soft);
+      background: var(--danger-soft);
+    }
+    .add-sched-btn {
+      width: 100%;
+      height: 42px;
+      border-radius: 12px;
+      border: 1.5px dashed var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+    .sched-form-card {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 14px;
+      border: 1px solid var(--primary);
+      background: var(--bg-elevated);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .color-picker-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .color-swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+    .color-swatch.selected {
+      border-color: var(--text);
+      transform: scale(1.12);
+    }
+
+    /* Import Modal Buttons */
+    .import-btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .import-file-btn {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 16px 10px;
+      border-radius: 14px;
+      border: 1.5px solid var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 13.5px;
+      cursor: pointer;
+      text-align: center;
+    }
+    .import-file-btn.secondary {
+      border-color: var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--text);
+    }
+    .import-file-btn input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+    .import-preview-img {
+      width: 100%;
+      max-height: 200px;
+      object-fit: contain;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      margin-bottom: 10px;
+      display: block;
+    }
+    .ocr-status {
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+    }
+    .parsed-preview {
+      max-height: 170px;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+      margin-top: 8px;
+    }
+    .parsed-chip {
+      padding: 5px 4px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-align: center;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+    }
+
+    /* Settings Controls */
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .setting-label {
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .setting-desc {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .toggle {
+      position: relative;
+      width: 48px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+    .toggle input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .toggle-slider {
+      position: absolute;
+      inset: 0;
+      background: var(--border-strong);
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .toggle-slider::before {
+      content: "";
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      left: 3px;
+      top: 3px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+      transition: transform 0.2s;
+    }
+    .toggle input:checked + .toggle-slider {
+      background: var(--primary);
+    }
+    .toggle input:checked + .toggle-slider::before {
+      transform: translateX(20px);
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .preset-chip {
+      padding: 7px 11px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-subtle);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--text-secondary);
+    }
+    .preset-chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .legend-edit-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .legend-edit-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-subtle);
+    }
+    .legend-edit-item input {
+      width: 100%;
+      padding: 5px 6px;
+      font-size: 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn-secondary {
+      flex: 1;
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-secondary.danger {
+      color: var(--danger);
+      border-color: var(--danger-soft);
+      background: var(--danger-soft);
+    }
+    .btn-primary-sm {
+      height: 40px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+
+    /* Image Zoom Lightbox Modal */
+    .zoom-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.9);
+      z-index: 3200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.2s ease, visibility 0.2s ease;
+    }
+    .zoom-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+    .zoom-img {
+      max-width: 100%;
+      max-height: 88vh;
+      object-fit: contain;
+      border-radius: 12px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+    }
+    .zoom-close-btn {
+      position: fixed;
+      top: max(14px, env(safe-area-inset-top));
+      right: 14px;
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(15, 23, 42, 0.72);
+      color: #fff;
+      font-size: 20px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .preview-tap-wrap {
+      position: relative;
+      cursor: zoom-in;
+    }
+    .preview-tap-hint {
+      position: absolute;
+      right: 8px;
+      bottom: 18px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #fff;
+      background: rgba(15, 23, 42, 0.72);
+      padding: 3px 8px;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+    .reset-confirm-box {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--danger);
+      background: var(--danger-soft);
+      font-size: 12.5px;
+      color: var(--text);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 76px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      z-index: 2500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      max-width: calc(100% - 24px);
+    }
+    [data-theme="dark"] .toast {
+      background: #f8fafc;
+      color: #0f172a;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+      pointer-events: auto;
+    }
+    .toast-undo {
+      background: transparent;
+      border: none;
+      color: #60a5fa;
+      font-weight: 800;
+      cursor: pointer;
+      padding: 0 2px;
+      text-decoration: underline;
+    }
+    [data-theme="dark"] .toast-undo { color: #2563eb; }
+
+    /* Responsive adjustments */
+    @media (max-width: 420px) {
+      .app { padding: 8px 6px 86px; }
+      .cal-cell { min-height: 70px; padding: 3px 2px 4px; }
+      .shift-badge { font-size: 11.5px; padding: 3px 1px; min-height: 22px; }
+      .legend-grid { grid-template-columns: repeat(2, 1fr); }
+      .summary-val { font-size: 15px; }
+      .summary-lbl { font-size: 10px; }
+      .brand-title { font-size: 15px; }
+      .month-label { font-size: 15.5px; min-width: 98px; }
+      .chip-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <!-- Floating Alarm Banner -->
+  <div id="alarmBanner" class="alarm-banner" role="alert" aria-live="assertive">
+    <div class="alarm-banner-info">
+      <div class="alarm-banner-icon">🔔</div>
+      <div class="alarm-banner-text">
+        <div id="alarmBannerTitle" class="alarm-banner-title">출근 알림</div>
+        <div id="alarmBannerSub" class="alarm-banner-sub">곧 근무 시작 시간입니다.</div>
+      </div>
+    </div>
+    <button id="stopAlarmBtn" class="btn-stop-alarm" type="button">닫기 / 중지</button>
+  </div>
+
+  <div class="app">
+    <!-- Ultra-Slim Top Header -->
+    <header class="header">
+      <div class="header-top">
+        <div class="brand">
+          <div style="min-width:0;">
+            <div class="brand-title">월간 스케쥴</div>
+            <div class="brand-sub">
+              <span id="todayLabel">로딩 중...</span>
+              <span id="liveClock" class="live-clock">--:--:--</span>
+            </div>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button id="alarmStatusChip" class="alarm-chip" type="button">알람 60분 전</button>
+          <button id="themeToggleBtn" class="icon-btn" type="button" aria-label="화면 테마 전환" title="라이트/다크 전환">
+            <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="month-bar">
+        <div class="month-nav">
+          <button id="prevMonthBtn" class="month-nav-btn" type="button" aria-label="이전 달">‹</button>
+          <div id="monthLabel" class="month-label">2026년 12월</div>
+          <button id="nextMonthBtn" class="month-nav-btn" type="button" aria-label="다음 달">›</button>
+        </div>
+        <div class="month-bar-right">
+          <button id="jumpTodayBtn" class="pill-btn" type="button">오늘</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Slim Single-Row Monthly Summary Strip -->
+    <section class="summary-strip" aria-label="월간 근무 요약">
+      <div class="sum-item">
+        <span id="sumWork" class="sum-num blue">0</span>
+        <span class="sum-lbl">근무일</span>
+      </div>
+      <div class="sum-item">
+        <span id="sumOvertime" class="sum-num amber">0</span>
+        <span class="sum-lbl">연장(#)</span>
+      </div>
+      <div class="sum-item">
+        <span id="sumOtHours" class="sum-num amber">0.0h</span>
+        <span class="sum-lbl">연장누계</span>
+      </div>
+      <div class="sum-item">
+        <span id="sumAnnual" class="sum-num pink">0</span>
+        <span class="sum-lbl">연차</span>
+      </div>
+      <div class="sum-item">
+        <span id="sumOff" class="sum-num green">0</span>
+        <span class="sum-lbl">휴무</span>
+      </div>
+      <div class="sum-item">
+        <span id="sumEvents" class="sum-num indigo">0</span>
+        <span class="sum-lbl">일정</span>
+      </div>
+    </section>
+
+    <!-- Full-Viewport Monthly Calendar -->
+    <main class="calendar-card">
+      <div class="weekdays">
+        <div class="weekday sun">일</div>
+        <div class="weekday">월</div>
+        <div class="weekday">화</div>
+        <div class="weekday">수</div>
+        <div class="weekday">목</div>
+        <div class="weekday">금</div>
+        <div class="weekday sat">토</div>
+      </div>
+      <div id="calGrid" class="cal-grid"></div>
+    </main>
+
+    <!-- Slim Fixed Bottom Action Strip -->
+    <nav class="bottom-dock" aria-label="주요 기능">
+      <div class="bottom-dock-inner">
+        <button id="dockImportBtn" class="dock-btn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+            <circle cx="12" cy="13" r="4"></circle>
+          </svg>
+          사진 불러오기
+        </button>
+        <button id="dockAddTodayBtn" class="dock-btn primary" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          일정 추가
+        </button>
+        <button id="dockSettingsBtn" class="dock-btn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          알람 · 설정
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- 1) Day Detail & Shift/Schedule Bottom Sheet -->
+  <div id="daySheetBackdrop" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="daySheetTitle">
+    <div class="sheet">
+      <div class="sheet-handle-wrap"><div class="sheet-handle"></div></div>
+      <div class="sheet-header">
+        <div>
+          <div id="daySheetTitle" class="sheet-title">2026년 12월 1일 (화)</div>
+          <div id="daySheetSubtitle" class="sheet-subtitle">A9# · 06:00~15:00 (연장)</div>
+        </div>
+        <button id="closeDaySheetBtn" class="sheet-close" type="button" aria-label="닫기">✕</button>
+      </div>
+      <div class="sheet-body">
+        <!-- Official Public Holiday Badge (shown on holidays only) -->
+        <div id="dayHolidayBanner" class="day-holiday-banner" style="display:none;"></div>
+
+        <!-- Selected Day Full Shift Detail Summary -->
+        <div id="dayDetailHero" class="day-detail-hero">
+          <div id="dayDetailBadge" class="day-detail-badge shift-a9">A9#</div>
+          <div class="day-detail-meta">
+            <div id="dayDetailTime" class="day-detail-time">06:00~15:00</div>
+            <div id="dayDetailTags" class="day-detail-tags">연장 근무</div>
+          </div>
+        </div>
+
+        <!-- Shift Quick Editor -->
+        <div class="section-block">
+          <div class="section-title">
+            <span>근무 코드 빠른 선택</span>
+            <span id="draftShiftPreview" style="font-size:12px;color:var(--primary);font-weight:800;"></span>
+          </div>
+          <div id="shiftChipGrid" class="chip-grid"></div>
+          <div class="mod-row">
+            <button type="button" class="mod-chip" data-mod="#"># 연장</button>
+            <button type="button" class="mod-chip" data-mod="!">! 특이/주의</button>
+            <button type="button" class="mod-chip" data-mod="*">* 무출</button>
+          </div>
+
+        </div>
+
+        <!-- Daily Overtime Hours Recording (Direct Input Only) -->
+        <div class="ot-card">
+          <div class="section-title" style="margin-bottom:8px;">
+            <span>연장근무 시간 기록</span>
+            <span id="dayOtPreview" style="font-size:12px;color:var(--warning);font-weight:800;">없음</span>
+          </div>
+          <div class="ot-input-row" style="margin-bottom:0;">
+            <input id="dayOtInput" class="text-input" type="number" step="0.5" min="0" max="24" inputmode="decimal" placeholder="예: 1.5" style="flex:1;min-width:0;padding:9px 11px;font-size:15px;font-weight:700;" />
+            <span style="font-size:13px;font-weight:700;color:var(--text-secondary);white-space:nowrap;">시간</span>
+            <button id="clearOtBtn" class="pill-btn" type="button" style="height:36px;padding:0 10px;">지우기</button>
+          </div>
+        </div>
+
+        <!-- Personal Schedules for the Day -->
+        <div class="section-block" style="margin-bottom:6px;">
+          <div class="section-title">
+            <span>개인 일정</span>
+            <span id="daySchedCount" style="font-size:12px;color:var(--text-muted);font-weight:600;">0건</span>
+          </div>
+          <div id="daySchedList" class="sched-list"></div>
+          <button id="toggleAddSchedBtn" class="add-sched-btn" type="button">+ 개인 일정 추가</button>
+
+          <div id="schedFormCard" class="sched-form-card" style="display:none;">
+            <div style="font-size:13px;font-weight:800;" id="schedFormTitle">새 일정 추가</div>
+            <div>
+              <label class="field-label" for="schedTitleInput">일정 제목 *</label>
+              <input id="schedTitleInput" class="text-input" type="text" placeholder="예: 병원 예약, 가족 저녁, 회식" />
+            </div>
+            <div class="form-row">
+              <div>
+                <label class="field-label" for="schedTimeInput">시작 시간</label>
+                <input id="schedTimeInput" class="text-input" type="time" value="18:00" />
+              </div>
+              <div>
+                <label class="field-label" for="schedAlarmSelect">사전 알림</label>
+                <select id="schedAlarmSelect" class="select-input">
+                  <option value="default">기본값 사용</option>
+                  <option value="0">정시 알림</option>
+                  <option value="10">10분 전</option>
+                  <option value="30">30분 전</option>
+                  <option value="60">1시간 전</option>
+                  <option value="1440">하루 전</option>
+                  <option value="off">알람 끄기</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="field-label" for="schedMemoInput">메모 (선택)</label>
+              <input id="schedMemoInput" class="text-input" type="text" placeholder="장소, 준비물 등" />
+            </div>
+            <div>
+              <span class="field-label">색상 태그</span>
+              <div id="colorPickerRow" class="color-picker-row"></div>
+            </div>
+            <div class="btn-row">
+              <button id="cancelSchedFormBtn" class="btn-secondary" type="button">취소</button>
+              <button id="saveSchedBtn" class="btn-primary-sm" type="button" style="flex:1;">일정 저장</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="sheet-footer">
+        <button id="applyDaySheetBtn" class="btn-sticky" type="button">적용하고 돌아가기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2) Photo & Camera Import Modal -->
+  <div id="importSheetBackdrop" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="importSheetTitle">
+    <div class="sheet">
+      <div class="sheet-handle-wrap"><div class="sheet-handle"></div></div>
+      <div class="sheet-header">
+        <div>
+          <div id="importSheetTitle" class="sheet-title">근무표/일정 불러오기</div>
+          <div class="sheet-subtitle">사진 촬영·앨범 OCR 또는 텍스트 붙여넣기로 월별 근무를 등록합니다</div>
+        </div>
+        <button id="closeImportSheetBtn" class="sheet-close" type="button" aria-label="닫기">✕</button>
+      </div>
+      <div class="sheet-body">
+        <div style="margin-bottom:10px;">
+          <label class="field-label" for="importTargetNameInput">근무표에서 찾을 이름 (다중 직원 근무표 자동 매칭)</label>
+          <input id="importTargetNameInput" class="text-input" type="text" placeholder="예: 홍길동 (입력 시 해당 직원 행만 추출)" maxlength="20" />
+        </div>
+        <div class="form-row" style="margin-bottom:12px;">
+          <div>
+            <label class="field-label" for="importYearInput">적용 연도</label>
+            <input id="importYearInput" class="text-input" type="number" min="2020" max="2040" value="2027" />
+          </div>
+          <div>
+            <label class="field-label" for="importMonthInput">적용 월</label>
+            <input id="importMonthInput" class="text-input" type="number" min="1" max="12" value="1" />
+          </div>
+        </div>
+
+        <div class="import-btn-row">
+          <label class="import-file-btn">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+              <circle cx="12" cy="13" r="4"></circle>
+            </svg>
+            <span>카메라로 촬영</span>
+            <input id="cameraFileInput" type="file" accept="image/*" capture="environment" />
+          </label>
+          <label class="import-file-btn secondary">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+              <circle cx="8.5" cy="8.5" r="1.5"></circle>
+              <polyline points="21 15 16 10 5 21"></polyline>
+            </svg>
+            <span>앨범에서 선택</span>
+            <input id="albumFileInput" type="file" accept="image/*" />
+          </label>
+        </div>
+
+        <div id="importPreviewWrap" class="preview-tap-wrap" style="display:none;">
+          <img id="importPreviewImg" class="import-preview-img" alt="선택한 근무표 미리보기" style="display:block;cursor:zoom-in;" />
+          <span class="preview-tap-hint">탭하여 확대</span>
+        </div>
+        <div id="ocrActionWrap" style="display:none;margin-bottom:12px;">
+          <div class="btn-row">
+            <button id="runOcrBtn" class="btn-primary-sm" type="button" style="flex:1;">사진 글자 인식(OCR) 실행</button>
+            <button id="clearImageBtn" class="btn-secondary" type="button" style="flex:0 0 auto;">초기화</button>
+          </div>
+          <div id="ocrStatus" class="ocr-status" style="margin-top:8px;">이미지가 준비되었습니다. OCR 실행 버튼을 눌러 근무 코드를 추출하세요.</div>
+        </div>
+
+        <div class="section-block" style="margin-top:6px;">
+          <div class="section-title">
+            <span>텍스트 붙여넣기 / 직접 파싱</span>
+            <button id="parseTextBtn" class="pill-btn primary" type="button">미리보기</button>
+          </div>
+          <p style="margin:0 0 6px;font-size:13px;font-weight:700;">✏️ 한 달치는 <b>1일부터 날짜 순서대로 근무코드만</b> 띄어서 입력하세요.<br>예: A9# A7# E0 A7! 공 무 …</p>
+<textarea id="importPasteInput" class="textarea-input" style="min-height:86px;" placeholder="날짜 순서대로 근무코드만 입력&#10;A9# A7# E0 A7! 공 무 A9# …"></textarea>
+          <div id="parsedCountLabel" style="font-size:12px;color:var(--text-muted);margin-top:6px;">파싱된 항목이 여기에 표시됩니다.</div>
+          <div id="parsedPreview" class="parsed-preview"></div>
+        </div>
+      </div>
+      <div class="sheet-footer">
+        <button id="applyImportBtn" class="btn-sticky" type="button">달력에 적용하고 돌아가기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3) Alarm & Legend Settings Bottom Sheet -->
+  <div id="settingsSheetBackdrop" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="settingsSheetTitle">
+    <div class="sheet">
+      <div class="sheet-handle-wrap"><div class="sheet-handle"></div></div>
+      <div class="sheet-header">
+        <div>
+          <div id="settingsSheetTitle" class="sheet-title">알람 · 근무 시간표 설정</div>
+          <div class="sheet-subtitle">한국어 음성 안내, 사전 알림, 시간표 편집 및 백업</div>
+        </div>
+        <button id="closeSettingsSheetBtn" class="sheet-close" type="button" aria-label="닫기">✕</button>
+      </div>
+      <div class="sheet-body">
+        <!-- User Name Setting -->
+        <div class="section-block" style="margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--border);">
+          <label class="field-label" for="settingsUserNameInput">사용자 이름 (근무표 사진·텍스트 인식 시 내 행 자동 검색)</label>
+          <input id="settingsUserNameInput" class="text-input" type="text" placeholder="예: 김현주, 홍길동" maxlength="20" />
+        </div>
+
+        <!-- Shift Pre-alarm -->
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">출근 사전 알람</div>
+            <div class="setting-desc">근무일 시작 시간 전에 음성 + 차임벨 + 진동 알림</div>
+          </div>
+          <label class="toggle">
+            <input id="shiftAlarmToggle" type="checkbox" checked />
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+        <div class="section-block" style="margin-top:12px;">
+          <div class="section-title">출근 알림 리드타임 (기본 60분 전)</div>
+          <div id="leadPresetRow" class="preset-row">
+            <button type="button" class="preset-chip" data-min="30">30분 전</button>
+            <button type="button" class="preset-chip" data-min="60">60분 전</button>
+            <button type="button" class="preset-chip" data-min="90">90분 전</button>
+            <button type="button" class="preset-chip" data-min="120">120분 전</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;margin-top:10px;">
+            <label class="field-label" for="customLeadInput" style="margin:0;white-space:nowrap;">직접 입력(분)</label>
+            <input id="customLeadInput" class="text-input" type="number" min="1" max="720" value="60" style="max-width:110px;" />
+            <span style="font-size:12.5px;color:var(--text-muted);">분 전</span>
+          </div>
+        </div>
+
+        <!-- Personal Schedule Default Pre-alarm -->
+        <div class="section-block">
+          <div class="section-title">개인 일정 기본 사전 알림</div>
+          <div id="schedDefaultPresetRow" class="preset-row">
+            <button type="button" class="preset-chip" data-smin="0">정시</button>
+            <button type="button" class="preset-chip" data-smin="10">10분 전</button>
+            <button type="button" class="preset-chip" data-smin="30">30분 전</button>
+            <button type="button" class="preset-chip" data-smin="60">60분 전</button>
+            <button type="button" class="preset-chip" data-smin="1440">하루 전</button>
+          </div>
+        </div>
+
+        <!-- Voice & Test -->
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">한국어 음성 안내 (TTS)</div>
+            <div class="setting-desc">예: "출근 60분 전입니다. 오늘 근무는 A9 연장입니다."</div>
+          </div>
+          <label class="toggle">
+            <input id="voiceEnabledToggle" type="checkbox" checked />
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+        <div class="section-block" style="margin-top:12px;">
+          <button id="testAlarmBtn" class="btn-secondary" type="button" style="width:100%;">
+            🔔 알람 미리 보기 / 테스트 (음성 + 차임벨 + 진동)
+          </button>
+          <div id="alarmTestStatus" style="display:none;margin-top:8px;padding:9px 12px;border-radius:10px;background:var(--warning-soft);border:1px solid var(--warning);color:var(--text);font-size:12.5px;font-weight:700;"></div>
+        </div>
+
+        <!-- Editable Shift Time Legend (with Delete/Add & Unused Cleanup) -->
+        <div class="section-block" id="legendEditorSection">
+          <div class="section-title">
+            <span>구분 / 근무코드 시간표</span>
+            <div style="display:flex;gap:4px;">
+              <button id="cleanUnusedCodesBtn" class="pill-btn" type="button">미사용 삭제</button>
+              <button id="resetLegendBtn" class="pill-btn" type="button">전체 복원</button>
+            </div>
+          </div>
+          <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:8px;">
+            실근무가 없는 미사용 코드는 삭제해 달력과 빠른 선택 버튼을 깔끔하게 유지하세요.
+          </div>
+          <div id="legendEditGrid" class="legend-edit-list"></div>
+          <div class="legend-add-row">
+            <input id="newCodeInput" type="text" placeholder="코드 (예: D1)" maxlength="4" style="width:94px;" />
+            <input id="newCodeTimeInput" type="text" placeholder="시간 (예: 09:00~18:00)" style="flex:1;min-width:0;" />
+            <button id="addCodeBtn" class="btn-primary-sm" type="button" style="height:34px;padding:0 12px;flex-shrink:0;">추가</button>
+          </div>
+        </div>
+
+        <!-- Reset Current Month Shifts & Overtime -->
+        <div class="section-block">
+          <div class="section-title">근무 초기화</div>
+          <button id="openResetMonthBtn" class="btn-secondary danger" type="button" style="width:100%;">
+            이번 달 근무 초기화 (개인 일정 유지)
+          </button>
+          <div id="resetMonthConfirmBox" class="reset-confirm-box" style="display:none;">
+            <div id="resetMonthConfirmText" style="font-weight:700;margin-bottom:8px;">현재 보고 있는 달의 근무코드와 연장시간을 모두 비우시겠습니까? (개인 일정은 유지됩니다)</div>
+            <div class="btn-row">
+              <button id="cancelResetMonthBtn" class="btn-secondary" type="button" style="height:36px;">취소</button>
+              <button id="confirmResetMonthBtn" class="btn-primary-sm" type="button" style="flex:1;height:36px;background:var(--danger);">초기화 실행</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- JSON Backup & Restore -->
+        <div class="section-block">
+          <div class="section-title">데이터 백업 / 복원 (JSON)</div>
+          <div class="btn-row">
+            <button id="exportJsonBtn" class="btn-secondary" type="button">JSON 백업 저장</button>
+            <label class="btn-secondary" style="position:relative;overflow:hidden;cursor:pointer;">
+              JSON 복원
+              <input id="importJsonInput" type="file" accept=".json,application/json" style="position:absolute;inset:0;opacity:0;cursor:pointer;" />
+            </label>
+          </div>
+          <div class="btn-row" style="margin-top:8px;">
+            <button id="copyJsonBtn" class="btn-secondary" type="button">백업 텍스트 복사</button>
+            <button id="resetAllDataBtn" class="btn-secondary danger" type="button">초기 데이터 복원</button>
+          </div>
+        </div>
+      </div>
+      <div class="sheet-footer">
+        <button id="applySettingsBtn" class="btn-sticky" type="button">설정 적용하고 돌아가기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-Size Photo Zoom Lightbox -->
+  <div id="imageZoomBackdrop" class="zoom-backdrop" role="dialog" aria-modal="true" aria-label="근무표 사진 확대 보기">
+    <button id="closeImageZoomBtn" class="zoom-close-btn" type="button" aria-label="확대 닫기">✕</button>
+    <img id="zoomedImg" class="zoom-img" alt="확대된 근무표 이미지" />
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <span id="toastMsg">저장되었습니다.</span>
+    <button id="toastUndoBtn" class="toast-undo" type="button" style="display:none;">실행 취소</button>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'monthly_schedule_shared_v1';
+      // Verified South Korean public holidays (2026 & 2027)
+      const KR_HOLIDAYS = {
+        // 2026
+        '2026-01-01': '신정',
+        '2026-02-16': '설날 연휴',
+        '2026-02-17': '설날',
+        '2026-02-18': '설날 연휴',
+        '2026-03-01': '3·1절',
+        '2026-03-02': '대체공휴일(3·1절)',
+        '2026-05-01': '노동절',
+        '2026-05-05': '어린이날',
+        '2026-05-24': '부처님오신날',
+        '2026-05-25': '대체공휴일(부처님오신날)',
+        '2026-06-03': '제9회 지방선거',
+        '2026-06-06': '현충일',
+        '2026-07-17': '제헌절',
+        '2026-08-15': '광복절',
+        '2026-08-17': '대체공휴일(광복절)',
+        '2026-09-24': '추석 연휴',
+        '2026-09-25': '추석',
+        '2026-09-26': '추석 연휴',
+        '2026-10-03': '개천절',
+        '2026-10-05': '대체공휴일(개천절)',
+        '2026-10-09': '한글날',
+        '2026-12-25': '성탄절',
+        // 2027
+        '2027-01-01': '신정',
+        '2027-02-06': '설날 연휴',
+        '2027-02-07': '설날',
+        '2027-02-08': '설날 연휴',
+        '2027-02-09': '대체공휴일(설날)',
+        '2027-03-01': '3·1절',
+        '2027-05-01': '노동절',
+        '2027-05-03': '대체공휴일(노동절)',
+        '2027-05-05': '어린이날',
+        '2027-05-13': '부처님오신날',
+        '2027-06-06': '현충일',
+        '2027-07-17': '제헌절',
+        '2027-07-19': '대체공휴일(제헌절)',
+        '2027-08-15': '광복절',
+        '2027-08-16': '대체공휴일(광복절)',
+        '2027-09-14': '추석 연휴',
+        '2027-09-15': '추석',
+        '2027-09-16': '추석 연휴',
+        '2027-10-03': '개천절',
+        '2027-10-04': '대체공휴일(개천절)',
+        '2027-10-09': '한글날',
+        '2027-10-11': '대체공휴일(한글날)',
+        '2027-12-25': '성탄절',
+        '2027-12-27': '대체공휴일(성탄절)'
+      };
+
+      const KR_FIXED_SOLAR_HOLIDAYS = {
+        '01-01': '신정',
+        '03-01': '3·1절',
+        '05-01': '노동절',
+        '05-05': '어린이날',
+        '06-06': '현충일',
+        '07-17': '제헌절',
+        '08-15': '광복절',
+        '10-03': '개천절',
+        '10-09': '한글날',
+        '12-25': '성탄절'
+      };
+
+      function getHolidayName(dateKey) {
+        if (KR_HOLIDAYS[dateKey]) return KR_HOLIDAYS[dateKey];
+        const parts = dateKey.split('-');
+        const y = parseInt(parts[0], 10);
+        if (y !== 2026 && y !== 2027) {
+          const md = `${parts[1]}-${parts[2]}`;
+          return KR_FIXED_SOLAR_HOLIDAYS[md] || '';
+        }
+        return '';
+      }
+
+      function getHolidayShort(name) {
+        if (!name) return '';
+        if (name.startsWith('대체공휴일')) return '대체';
+        if (name === '설날 연휴') return '설연휴';
+        if (name === '추석 연휴') return '추석연휴';
+        if (name === '부처님오신날') return '부처님';
+        if (name === '제9회 지방선거') return '지방선거';
+        return name;
+      }
+
+      const WEEKDAYS_KO = ['일', '월', '화', '수', '목', '금', '토'];
+      const OFF_CODES = new Set(['주', '무', '공', '년']);
+      const OFF_LABELS = { '주': '주휴', '무': '무급/비번', '공': '공휴', '년': '연차' };
+      const MOD_LABELS = { '#': '연장', '!': '주의/특이', '*': '무출' };
+
+      // Full reference legend (used for '전체 복원' and OCR lookup)
+      const FULL_LEGEND_PRESET = {
+        A9: '06:00~15:00',
+        A7: '05:00~14:00',
+        A5: '04:00~09:00',
+        AA: '07:00~16:00',
+        D1: '09:00~18:00',
+        D5: '11:00~20:00',
+        E0: '12:00~21:00',
+        E2: '13:00~22:00',
+        E4: '14:00~23:00',
+        E6: '15:00~24:00',
+        E8: '16:00~01:00',
+        P9: '21:00~06:00'
+      };
+
+      // Pre-cleaned active legend matching December 2026 actual shifts (A9, A7, E0, E4)
+      const DEFAULT_LEGEND = {
+        A9: '06:00~15:00',
+        A7: '05:00~14:00',
+        E0: '12:00~21:00',
+        E4: '14:00~23:00'
+      };
+
+      const COLOR_TAGS = [
+        { name: '파랑', hex: '#2563eb' },
+        { name: '청록', hex: '#0d9488' },
+        { name: '보라', hex: '#7c3aed' },
+        { name: '분홍', hex: '#db2777' },
+        { name: '주황', hex: '#ea580c' },
+        { name: '초록', hex: '#16a34a' },
+        { name: '빨강', hex: '#dc2626' }
+      ];
+
+      // Shared employee edition starts completely blank
+      const INITIAL_DEC_2026 = {};
+
+      const DEFAULT_STATE = () => ({
+        theme: 'light',
+        userName: '',
+        onboardDismissed: false,
+        shifts: {},
+        memos: {},
+        overtimeHours: {},
+        schedules: {},
+        legend: Object.assign({}, DEFAULT_LEGEND),
+        settings: {
+          shiftAlarmEnabled: true,
+          shiftLeadMinutes: 60,
+          schedDefaultOffset: 30,
+          voiceEnabled: true
+        },
+        firedAlarms: {}
+      });
+
+      function safeLoadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return DEFAULT_STATE();
+          const parsed = JSON.parse(raw);
+          const base = DEFAULT_STATE();
+          return {
+            theme: parsed.theme === 'dark' ? 'dark' : 'light',
+            userName: typeof parsed.userName === 'string' ? parsed.userName : '',
+            onboardDismissed: !!parsed.onboardDismissed,
+            shifts: parsed.shifts && typeof parsed.shifts === 'object' ? parsed.shifts : {},
+            memos: parsed.memos && typeof parsed.memos === 'object' ? parsed.memos : {},
+            overtimeHours: parsed.overtimeHours && typeof parsed.overtimeHours === 'object' ? parsed.overtimeHours : {},
+            schedules: parsed.schedules && typeof parsed.schedules === 'object' ? parsed.schedules : {},
+            legend: (parsed.legend && typeof parsed.legend === 'object' && Object.keys(parsed.legend).length > 0) ? parsed.legend : Object.assign({}, DEFAULT_LEGEND),
+            settings: Object.assign({}, base.settings, parsed.settings || {}),
+            firedAlarms: parsed.firedAlarms && typeof parsed.firedAlarms === 'object' ? parsed.firedAlarms : {}
+          };
+        } catch (e) {
+          return DEFAULT_STATE();
+        }
+      }
+
+      function safeSaveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // Ignore storage quota/sandbox errors gracefully
+        }
+      }
+
+      let state = safeLoadState();
+      const initNow = new Date();
+      let viewYear = initNow.getFullYear();
+      let viewMonth = initNow.getMonth() + 1; // 1-12
+      let selectedDateKey = toDateKey(initNow);
+
+      // Draft state for Day Sheet
+      let draftBaseCode = '';
+      let draftMods = new Set();
+      let editingSchedId = null;
+      let selectedColorHex = COLOR_TAGS[0].hex;
+      let parsedImportMap = {};
+
+      // Active modal stack for popstate / Android back button
+      let activeSheetId = null;
+      let toastTimer = null;
+      let lastUndoAction = null;
+
+      // Active alarm audio state
+      let alarmAudioCtx = null;
+      let alarmLoopTimer = null;
+      let alarmVibrateTimer = null;
+      let alarmActive = false;
+
+      // Tesseract lazy state
+      let tesseractLoadingPromise = null;
+
+      // Helpers
+      function pad2(n) { return String(n).padStart(2, '0'); }
+      function toDateKey(d) {
+        return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+      }
+      function makeDateKey(y, m, d) {
+        return `${y}-${pad2(m)}-${pad2(d)}`;
+      }
+      function parseDateKey(key) {
+        const [y, m, d] = key.split('-').map(Number);
+        return new Date(y, m - 1, d);
+      }
+      function parseShift(raw) {
+        if (!raw) return { base: '', mods: [], raw: '' };
+        const s = String(raw).trim().toUpperCase();
+        const mods = [];
+        if (s.includes('#')) mods.push('#');
+        if (s.includes('!')) mods.push('!');
+        if (s.includes('*')) mods.push('*');
+        const base = s.replace(/[#!*]/g, '');
+        return { base, mods, raw: base + mods.join('') };
+      }
+      function getShiftClass(base) {
+        if (base === 'A9') return 'shift-a9';
+        if (base === 'A7' || base === 'A5' || base === 'AA') return 'shift-a7';
+        if (base.startsWith('E')) return 'shift-e';
+        if (base.startsWith('D')) return 'shift-d';
+        if (base.startsWith('P')) return 'shift-p';
+        if (base === '주') return 'shift-ju';
+        if (base === '무') return 'shift-mu';
+        if (base === '공') return 'shift-go';
+        if (base === '년') return 'shift-ny';
+        return 'shift-d';
+      }
+      function getShiftTimeRange(base) {
+        if (!base) return '';
+        if (OFF_CODES.has(base)) return OFF_LABELS[base] || '';
+        return state.legend[base] || '';
+      }
+      function getShiftStartTime(base) {
+        const range = state.legend[base];
+        if (!range) return null;
+        const m = range.match(/(\d{1,2}):(\d{2})/);
+        if (!m) return null;
+        return { h: parseInt(m[1], 10), m: parseInt(m[2], 10) };
+      }
+      function describeShift(raw) {
+        const p = parseShift(raw);
+        if (!p.base) return '미지정';
+        const range = getShiftTimeRange(p.base);
+        const modStr = p.mods.map(m => MOD_LABELS[m] || m).join(', ');
+        return `${p.raw}${range ? ' · ' + range : ''}${modStr ? ' (' + modStr + ')' : ''}`;
+      }
+      function formatHours(h) {
+        const n = Number(h) || 0;
+        return Number.isInteger(n) ? `${n}시간` : `${n.toFixed(1)}시간`;
+      }
+      function formatHoursShort(h) {
+        const n = Number(h) || 0;
+        return n % 1 === 0 ? `${n}.0h` : `${n.toFixed(1)}h`;
+      }
+      function getShiftUsageCount(code, onlyCurrentMonth = false) {
+        let count = 0;
+        const prefix = `${viewYear}-${pad2(viewMonth)}-`;
+        for (const [k, v] of Object.entries(state.shifts)) {
+          if (onlyCurrentMonth && !k.startsWith(prefix)) continue;
+          const p = parseShift(v);
+          if (p.base === code) count++;
+        }
+        return count;
+      }
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // Theme
+      function applyTheme() {
+        document.documentElement.setAttribute('data-theme', state.theme);
+        const icon = document.getElementById('themeIcon');
+        if (state.theme === 'dark') {
+          icon.innerHTML = '<circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>';
+        } else {
+          icon.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
+        }
+      }
+
+      // Toast
+      function showToast(msg, undoFn = null) {
+        const toast = document.getElementById('toast');
+        const msgEl = document.getElementById('toastMsg');
+        const undoBtn = document.getElementById('toastUndoBtn');
+        msgEl.textContent = msg;
+        lastUndoAction = undoFn;
+        if (undoFn) {
+          undoBtn.style.display = 'inline';
+        } else {
+          undoBtn.style.display = 'none';
+        }
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.remove('show');
+          lastUndoAction = null;
+        }, undoFn ? 4800 : 2400);
+      }
+
+      document.getElementById('toastUndoBtn').addEventListener('click', () => {
+        if (typeof lastUndoAction === 'function') {
+          lastUndoAction();
+          lastUndoAction = null;
+        }
+        document.getElementById('toast').classList.remove('show');
+      });
+
+      // Live Clock & Wake/Focus Sync
+      function updateClock() {
+        const now = new Date();
+        const hh = pad2(now.getHours());
+        const mm = pad2(now.getMinutes());
+        const ss = pad2(now.getSeconds());
+        document.getElementById('liveClock').textContent = `${hh}:${mm}:${ss}`;
+        document.getElementById('todayLabel').textContent =
+          `오늘 ${now.getMonth() + 1}월 ${now.getDate()}일 (${WEEKDAYS_KO[now.getDay()]})`;
+        checkAlarms(now);
+      }
+
+      let clockInterval = null;
+      function startClockSync() {
+        if (clockInterval) clearInterval(clockInterval);
+        updateClock();
+        clockInterval = setInterval(updateClock, 1000);
+      }
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+          startClockSync();
+          renderCalendar();
+          renderNextShiftBar();
+        }
+      });
+      window.addEventListener('focus', () => { startClockSync(); renderNextShiftBar(); });
+      window.addEventListener('pageshow', () => { startClockSync(); renderCalendar(); });
+
+      // Alarm System (Web Audio + Web Speech ko-KR + Vibration)
+      function playChime() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          if (!alarmAudioCtx) alarmAudioCtx = new AudioCtx();
+          if (alarmAudioCtx.state === 'suspended') {
+            alarmAudioCtx.resume().catch(() => {});
+          }
+          const now = alarmAudioCtx.currentTime;
+          const notes = [523.25, 659.25, 783.99, 1046.5]; // C5 E5 G5 C6
+          notes.forEach((freq, idx) => {
+            const osc = alarmAudioCtx.createOscillator();
+            const gain = alarmAudioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+            gain.gain.setValueAtTime(0.001, now + idx * 0.14);
+            gain.gain.exponentialRampToValueAtTime(0.22, now + idx * 0.14 + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.14 + 0.42);
+            osc.connect(gain);
+            gain.connect(alarmAudioCtx.destination);
+            osc.start(now + idx * 0.14);
+            osc.stop(now + idx * 0.14 + 0.45);
+          });
+        } catch (e) {}
+      }
+
+      function speakKo(text) {
+        if (!state.settings.voiceEnabled) return;
+        try {
+          if (!('speechSynthesis' in window)) return;
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = 'ko-KR';
+          u.rate = 0.98;
+          u.pitch = 1.0;
+          const voices = window.speechSynthesis.getVoices();
+          const koVoice = voices.find(v => v.lang && v.lang.toLowerCase().includes('ko'));
+          if (koVoice) u.voice = koVoice;
+          window.speechSynthesis.speak(u);
+        } catch (e) {}
+      }
+
+      function triggerAlarm(title, subtitle, speechText) {
+        stopAlarm(false);
+        alarmActive = true;
+        document.getElementById('alarmBannerTitle').textContent = title;
+        document.getElementById('alarmBannerSub').textContent = subtitle;
+        document.getElementById('alarmBanner').classList.add('active');
+
+        playChime();
+        speakKo(speechText);
+        if (navigator.vibrate) {
+          try { navigator.vibrate([300, 150, 300, 150, 400]); } catch (e) {}
+        }
+
+        alarmLoopTimer = setInterval(() => {
+          if (!alarmActive) return;
+          playChime();
+        }, 4200);
+        alarmVibrateTimer = setInterval(() => {
+          if (!alarmActive || !navigator.vibrate) return;
+          try { navigator.vibrate([260, 180, 260]); } catch (e) {}
+        }, 4200);
+      }
+
+      function stopAlarm(showNotice = true) {
+        alarmActive = false;
+        document.getElementById('alarmBanner').classList.remove('active');
+        if (alarmLoopTimer) { clearInterval(alarmLoopTimer); alarmLoopTimer = null; }
+        if (alarmVibrateTimer) { clearInterval(alarmVibrateTimer); alarmVibrateTimer = null; }
+        try {
+          if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        } catch (e) {}
+        if (navigator.vibrate) {
+          try { navigator.vibrate(0); } catch (e) {}
+        }
+        const statusEl = document.getElementById('alarmTestStatus');
+        if (statusEl) statusEl.style.display = 'none';
+        if (showNotice) showToast('알림을 중지했습니다.');
+      }
+
+      document.getElementById('stopAlarmBtn').addEventListener('click', () => stopAlarm(true));
+
+      function checkAlarms(now) {
+        // Check once per minute window
+        const due = (t) => nowMinMs >= t && nowMinMs - t < 10;
+        const nowMinMs = Math.floor(now.getTime() / 60000);
+
+        // 1) Shift pre-alarm check (today & tomorrow for early morning shifts)
+        if (state.settings.shiftAlarmEnabled) {
+          const lead = Math.max(1, parseInt(state.settings.shiftLeadMinutes, 10) || 60);
+          for (let offsetDay = 0; offsetDay <= 1; offsetDay++) {
+            const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offsetDay);
+            const key = toDateKey(d);
+            const rawShift = state.shifts[key];
+            if (!rawShift) continue;
+            const parsed = parseShift(rawShift);
+            if (!parsed.base || OFF_CODES.has(parsed.base)) continue;
+            const st = getShiftStartTime(parsed.base);
+            if (!st) continue;
+            const shiftStart = new Date(d.getFullYear(), d.getMonth(), d.getDate(), st.h, st.m, 0);
+            const alarmTimeMs = Math.floor((shiftStart.getTime() - lead * 60000) / 60000);
+            const fireKey = `shift_${key}_${parsed.raw}_${lead}`;
+            if (due(alarmTimeMs) && !state.firedAlarms[fireKey]) {
+              state.firedAlarms[fireKey] = Date.now();
+              safeSaveState();
+              const modSpoken = parsed.mods.map(m => MOD_LABELS[m]).filter(Boolean).join(' ');
+              const title = `출근 ${lead}분 전 · ${parsed.raw}`;
+              const sub = `${d.getMonth() + 1}월 ${d.getDate()}일 근무 시작 ${pad2(st.h)}:${pad2(st.m)}`;
+              const speech = `출근 ${lead}분 전입니다. 근무는 ${parsed.base} ${modSpoken}이며 ${st.h}시 ${st.m ? st.m + '분' : ''} 시작입니다.`;
+              triggerAlarm(title, sub, speech);
+              return;
+            }
+          }
+        }
+
+        // 2) Personal schedule pre-alarm check (today & tomorrow for 1-day-before offsets)
+        for (let offsetDay = 0; offsetDay <= 1; offsetDay++) {
+          const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offsetDay);
+          const key = toDateKey(d);
+          const list = state.schedules[key];
+          if (!Array.isArray(list)) continue;
+          for (const item of list) {
+            if (item.alarmOffset === 'off' || !item.time) continue;
+            const offMin = item.alarmOffset === 'default' || item.alarmOffset === undefined
+              ? (parseInt(state.settings.schedDefaultOffset, 10) || 0)
+              : parseInt(item.alarmOffset, 10);
+            if (isNaN(offMin)) continue;
+            const [hh, mm] = item.time.split(':').map(Number);
+            if (isNaN(hh) || isNaN(mm)) continue;
+            const evStart = new Date(d.getFullYear(), d.getMonth(), d.getDate(), hh, mm, 0);
+            const alarmTimeMs = Math.floor((evStart.getTime() - offMin * 60000) / 60000);
+            const fireKey = `sched_${item.id}_${key}_${offMin}`;
+            if (due(alarmTimeMs) && !state.firedAlarms[fireKey]) {
+              state.firedAlarms[fireKey] = Date.now();
+              safeSaveState();
+              const leadLabel = offMin === 0 ? '정시' : offMin === 1440 ? '하루 전' : `${offMin}분 전`;
+              const title = `일정 알림 (${leadLabel}) · ${item.title}`;
+              const sub = `${d.getMonth() + 1}/${d.getDate()} ${item.time}${item.memo ? ' · ' + item.memo : ''}`;
+              const speech = offMin === 0
+                ? `${item.title} 일정 시간입니다.`
+                : `${item.title} 일정 ${leadLabel} 알림입니다.`;
+              triggerAlarm(title, sub, speech);
+              return;
+            }
+          }
+        }
+      }
+
+      // Render Summary & Next Shift Bar
+      function renderSummary() {
+        const daysInMonth = new Date(viewYear, viewMonth, 0).getDate();
+        let workCount = 0;
+        let overtimeCount = 0;
+        let overtimeHoursTotal = 0;
+        let annualCount = 0;
+        let offCount = 0;
+        let eventCount = 0;
+
+        for (let d = 1; d <= daysInMonth; d++) {
+          const key = makeDateKey(viewYear, viewMonth, d);
+          const raw = state.shifts[key];
+          if (raw) {
+            const p = parseShift(raw);
+            if (p.base === '년') {
+              annualCount++;
+            } else if (OFF_CODES.has(p.base)) {
+              offCount++;
+            } else if (p.base) {
+              workCount++;
+            }
+            if (p.mods.includes('#')) overtimeCount++;
+          }
+          const otRec = state.overtimeHours[key];
+          if (otRec && Number(otRec.hours) > 0) {
+            overtimeHoursTotal += Number(otRec.hours);
+          }
+          if (Array.isArray(state.schedules[key])) {
+            eventCount += state.schedules[key].length;
+          }
+        }
+
+        document.getElementById('sumWork').textContent = workCount;
+        document.getElementById('sumOvertime').textContent = overtimeCount;
+        document.getElementById('sumOtHours').textContent = formatHoursShort(overtimeHoursTotal);
+        document.getElementById('sumAnnual').textContent = annualCount;
+        document.getElementById('sumOff').textContent = offCount;
+        document.getElementById('sumEvents').textContent = eventCount;
+      }
+
+      function renderNextShiftBar() {
+        const chip = document.getElementById('alarmStatusChip');
+        if (!chip) return;
+        if (state.settings.shiftAlarmEnabled) {
+          chip.textContent = `알람 ${state.settings.shiftLeadMinutes}분 전`;
+          chip.classList.remove('off');
+        } else {
+          chip.textContent = '알람 꺼짐';
+          chip.classList.add('off');
+        }
+      }
+
+      // Render Calendar Grid
+      function renderCalendar() {
+        document.getElementById('monthLabel').textContent = `${viewYear}년 ${viewMonth}월`;
+        const grid = document.getElementById('calGrid');
+        grid.innerHTML = '';
+
+        const firstDay = new Date(viewYear, viewMonth - 1, 1).getDay();
+        const daysInMonth = new Date(viewYear, viewMonth, 0).getDate();
+        const totalSlots = Math.ceil((firstDay + daysInMonth) / 7) * 7;
+        const numWeeks = totalSlots / 7;
+        grid.style.gridTemplateRows = `repeat(${numWeeks}, minmax(86px, 1fr))`;
+
+        const todayKey = toDateKey(new Date());
+
+        for (let idx = 0; idx < totalSlots; idx++) {
+          const isLastRow = idx >= totalSlots - 7;
+          const d = idx - firstDay + 1;
+
+          if (d < 1 || d > daysInMonth) {
+            const blank = document.createElement('div');
+            blank.className = 'cal-cell empty' + (isLastRow ? ' last-row' : '');
+            grid.appendChild(blank);
+            continue;
+          }
+
+          const key = makeDateKey(viewYear, viewMonth, d);
+          const holidayName = getHolidayName(key);
+          const dow = idx % 7;
+          const cell = document.createElement('div');
+          cell.className = 'cal-cell';
+          if (dow === 0) cell.classList.add('sun');
+          if (dow === 6) cell.classList.add('sat');
+          if (holidayName) cell.classList.add('holiday');
+          if (key === todayKey) cell.classList.add('today');
+          if (key === selectedDateKey) cell.classList.add('selected');
+          if (isLastRow) cell.classList.add('last-row');
+          cell.dataset.date = key;
+
+          // Row 1: Date (left) + Overtime badge (right)
+          const top = document.createElement('div');
+          top.className = 'cell-top';
+          const num = document.createElement('span');
+          num.className = 'day-num';
+          num.textContent = d;
+          top.appendChild(num);
+
+          const otRec = state.overtimeHours[key];
+          if (otRec && Number(otRec.hours) > 0) {
+            const otMini = document.createElement('span');
+            otMini.className = 'ot-mini-top';
+            const hVal = Number(otRec.hours);
+            otMini.textContent = `+${hVal % 1 === 0 ? hVal : hVal.toFixed(1)}`;
+            top.appendChild(otMini);
+          }
+          cell.appendChild(top);
+
+          // Row 2: Shift code badge (left) + subtle short holiday label if holiday
+          const rawShift = state.shifts[key];
+          if (rawShift || holidayName) {
+            const shiftRow = document.createElement('div');
+            shiftRow.className = 'cell-shift';
+            if (rawShift) {
+              const p = parseShift(rawShift);
+              const badge = document.createElement('span');
+              badge.className = `shift-badge ${getShiftClass(p.base)}`;
+              badge.textContent = p.raw;
+              shiftRow.appendChild(badge);
+            }
+            if (holidayName) {
+              const hol = document.createElement('span');
+              hol.className = 'holiday-mini';
+              hol.title = holidayName;
+              hol.textContent = getHolidayShort(holidayName);
+              shiftRow.appendChild(hol);
+            }
+            cell.appendChild(shiftRow);
+          }
+
+          // Row 3: Personal schedule title (max 1 item, cleanly truncated)
+          const list = state.schedules[key];
+          if (Array.isArray(list) && list.length > 0) {
+            const evRow = document.createElement('div');
+            evRow.className = 'cell-event';
+            const firstEv = list[0];
+            const pill = document.createElement('div');
+            pill.className = 'cell-sched-pill';
+            pill.style.background = firstEv.color || '#2563eb';
+            pill.textContent = firstEv.title;
+            evRow.appendChild(pill);
+            cell.appendChild(evRow);
+          }
+
+          cell.addEventListener('click', () => {
+            selectedDateKey = key;
+            renderCalendar();
+            renderNextShiftBar();
+            openDaySheet(key);
+          });
+          grid.appendChild(cell);
+        }
+
+        renderSummary();
+        renderNextShiftBar();
+      }
+
+      // Legend is editable inside Settings bottom sheet
+      function renderLegend() {}
+
+      // Sheet / Modal Open & Close with Android popstate support
+      function openSheet(backdropId, pushHistory = true) {
+        if (activeSheetId && activeSheetId !== backdropId) {
+          document.getElementById(activeSheetId).classList.remove('open');
+        }
+        activeSheetId = backdropId;
+        document.getElementById(backdropId).classList.add('open');
+        document.body.style.overflow = 'hidden';
+        if (pushHistory) {
+          try {
+            history.pushState({ sheet: backdropId }, '', window.location.href);
+          } catch (e) {}
+        }
+      }
+
+      function closeActiveSheet(fromPopState = false) {
+        if (!activeSheetId) return;
+        const el = document.getElementById(activeSheetId);
+        if (el) el.classList.remove('open');
+        activeSheetId = null;
+        document.body.style.overflow = '';
+        if (!fromPopState) {
+          try {
+            if (history.state && history.state.sheet) {
+              history.back();
+            }
+          } catch (e) {}
+        }
+      }
+
+      window.addEventListener('popstate', () => {
+        if (activeSheetId) {
+          closeActiveSheet(true);
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (document.getElementById('imageZoomBackdrop').classList.contains('open')) {
+            closeImageZoom();
+          } else if (activeSheetId) {
+            closeActiveSheet();
+          }
+        }
+      });
+
+      ['daySheetBackdrop', 'importSheetBackdrop', 'settingsSheetBackdrop'].forEach(id => {
+        document.getElementById(id).addEventListener('click', (e) => {
+          if (e.target.id === id) closeActiveSheet();
+        });
+      });
+
+      // 1) Day Detail Bottom Sheet
+      function renderShiftChips() {
+        const wrap = document.getElementById('shiftChipGrid');
+        wrap.innerHTML = '';
+        const activeCodes = [...Object.keys(state.legend), '주', '무', '공', '년'];
+        activeCodes.forEach(code => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `chip-btn ${getShiftClass(code)}${draftBaseCode === code ? ' selected' : ''}`;
+          btn.textContent = code;
+          btn.addEventListener('click', () => {
+            draftBaseCode = code;
+            if (OFF_CODES.has(code)) {
+              draftMods.clear();
+            }
+            updateDraftPreview();
+            renderShiftChips();
+            syncModChips();
+          });
+          wrap.appendChild(btn);
+        });
+
+        const clearBtn = document.createElement('button');
+        clearBtn.type = 'button';
+        clearBtn.className = 'chip-btn clear-btn';
+        clearBtn.textContent = '삭제 / 미지정';
+        clearBtn.addEventListener('click', () => {
+          draftBaseCode = '';
+          draftMods.clear();
+          updateDraftPreview();
+          renderShiftChips();
+          syncModChips();
+        });
+        wrap.appendChild(clearBtn);
+      }
+
+      function syncModChips() {
+        document.querySelectorAll('.mod-chip').forEach(btn => {
+          btn.classList.toggle('active', draftMods.has(btn.dataset.mod));
+        });
+      }
+
+      function syncOtUi(hours) {
+        const h = Math.max(0, Math.min(24, Number(hours) || 0));
+        document.getElementById('dayOtInput').value = h > 0 ? h : '';
+        document.getElementById('dayOtPreview').textContent = h > 0 ? formatHours(h) : '없음';
+      }
+
+      document.getElementById('dayOtInput').addEventListener('input', (e) => {
+        const val = Math.max(0, Math.min(24, parseFloat(e.target.value) || 0));
+        document.getElementById('dayOtPreview').textContent = val > 0 ? formatHours(val) : '없음';
+        if (val > 0 && draftBaseCode && !OFF_CODES.has(draftBaseCode)) {
+          draftMods.add('#');
+          syncModChips();
+          updateDraftPreview();
+        }
+      });
+
+      document.getElementById('clearOtBtn').addEventListener('click', () => {
+        syncOtUi(0);
+      });
+
+      function getDraftShiftString() {
+        if (!draftBaseCode) return '';
+        const orderedMods = ['#', '!', '*'].filter(m => draftMods.has(m));
+        return draftBaseCode + orderedMods.join('');
+      }
+
+      function updateDraftPreview() {
+        const raw = getDraftShiftString();
+        const p = parseShift(raw);
+        document.getElementById('draftShiftPreview').textContent = describeShift(raw);
+        const badge = document.getElementById('dayDetailBadge');
+        const timeEl = document.getElementById('dayDetailTime');
+        const tagsEl = document.getElementById('dayDetailTags');
+        if (badge && timeEl && tagsEl) {
+          badge.className = `day-detail-badge ${p.base ? getShiftClass(p.base) : 'shift-d'}`;
+          badge.textContent = p.raw || '미지정';
+          timeEl.textContent = p.base
+            ? (OFF_CODES.has(p.base) ? (OFF_LABELS[p.base] || p.base) : (state.legend[p.base] || '시간 미지정'))
+            : '근무 미지정';
+          const mods = p.mods.map(m => `${m} ${MOD_LABELS[m] || m}`).join(' · ');
+          tagsEl.textContent = mods || (p.base ? (OFF_CODES.has(p.base) ? '휴무일' : '정규 근무') : '아래에서 근무 코드를 선택하세요');
+        }
+      }
+
+      document.querySelectorAll('.mod-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const mod = btn.dataset.mod;
+          if (draftMods.has(mod)) draftMods.delete(mod);
+          else draftMods.add(mod);
+          syncModChips();
+          updateDraftPreview();
+        });
+      });
+
+      function renderColorPicker() {
+        const row = document.getElementById('colorPickerRow');
+        row.innerHTML = '';
+        COLOR_TAGS.forEach(c => {
+          const sw = document.createElement('button');
+          sw.type = 'button';
+          sw.className = `color-swatch${selectedColorHex === c.hex ? ' selected' : ''}`;
+          sw.style.background = c.hex;
+          sw.title = c.name;
+          sw.addEventListener('click', () => {
+            selectedColorHex = c.hex;
+            renderColorPicker();
+          });
+          row.appendChild(sw);
+        });
+      }
+
+      function formatOffsetLabel(off) {
+        if (off === 'off') return '알람 끄기';
+        if (off === 'default' || off === undefined) return `기본값(${state.settings.schedDefaultOffset}분 전)`;
+        const n = parseInt(off, 10);
+        if (n === 0) return '정시 알림';
+        if (n === 1440) return '하루 전';
+        return `${n}분 전`;
+      }
+
+      function renderDaySchedules() {
+        const list = state.schedules[selectedDateKey] || [];
+        document.getElementById('daySchedCount').textContent = `${list.length}건`;
+        const wrap = document.getElementById('daySchedList');
+        wrap.innerHTML = '';
+        if (list.length === 0) {
+          wrap.innerHTML = '<div style="font-size:12.5px;color:var(--text-muted);padding:6px 0;">등록된 개인 일정이 없습니다.</div>';
+          return;
+        }
+        list.forEach(ev => {
+          const card = document.createElement('div');
+          card.className = 'sched-card';
+          card.innerHTML = `
+            <div class="sched-color-bar" style="background:${escapeHtml(ev.color || '#2563eb')}"></div>
+            <div class="sched-info">
+              <div class="sched-title">${escapeHtml(ev.title)}</div>
+              <div class="sched-meta">${escapeHtml(ev.time || '시간 미지정')} · ${escapeHtml(formatOffsetLabel(ev.alarmOffset))}</div>
+              ${ev.memo ? `<div class="sched-memo">${escapeHtml(ev.memo)}</div>` : ''}
+            </div>
+            <div class="sched-actions">
+              <button type="button" class="mini-btn" data-edit="${escapeHtml(ev.id)}">수정</button>
+              <button type="button" class="mini-btn danger" data-del="${escapeHtml(ev.id)}">삭제</button>
+            </div>
+          `;
+          card.querySelector('[data-edit]').addEventListener('click', () => openSchedForm(ev));
+          card.querySelector('[data-del]').addEventListener('click', () => deleteSchedule(ev.id));
+          wrap.appendChild(card);
+        });
+      }
+
+      function openSchedForm(existing = null) {
+        const card = document.getElementById('schedFormCard');
+        card.style.display = 'flex';
+        if (existing) {
+          editingSchedId = existing.id;
+          document.getElementById('schedFormTitle').textContent = '일정 수정';
+          document.getElementById('schedTitleInput').value = existing.title || '';
+          document.getElementById('schedTimeInput').value = existing.time || '18:00';
+          document.getElementById('schedAlarmSelect').value = existing.alarmOffset ?? 'default';
+          document.getElementById('schedMemoInput').value = existing.memo || '';
+          selectedColorHex = existing.color || COLOR_TAGS[0].hex;
+        } else {
+          editingSchedId = null;
+          document.getElementById('schedFormTitle').textContent = '새 일정 추가';
+          document.getElementById('schedTitleInput').value = '';
+          document.getElementById('schedTimeInput').value = '18:00';
+          document.getElementById('schedAlarmSelect').value = 'default';
+          document.getElementById('schedMemoInput').value = '';
+          selectedColorHex = COLOR_TAGS[0].hex;
+        }
+        renderColorPicker();
+        document.getElementById('schedTitleInput').focus();
+      }
+
+      function closeSchedForm() {
+        document.getElementById('schedFormCard').style.display = 'none';
+        editingSchedId = null;
+      }
+
+      function deleteSchedule(id) {
+        const list = state.schedules[selectedDateKey] || [];
+        const idx = list.findIndex(item => item.id === id);
+        if (idx === -1) return;
+        const removed = list[idx];
+        const keySnapshot = selectedDateKey;
+        list.splice(idx, 1);
+        if (list.length === 0) delete state.schedules[keySnapshot];
+        safeSaveState();
+        renderDaySchedules();
+        renderCalendar();
+        showToast(`"${removed.title}" 일정을 삭제했습니다.`, () => {
+          if (!state.schedules[keySnapshot]) state.schedules[keySnapshot] = [];
+          state.schedules[keySnapshot].splice(idx, 0, removed);
+          safeSaveState();
+          renderDaySchedules();
+          renderCalendar();
+          showToast('삭제한 일정을 복구했습니다.');
+        });
+      }
+
+      function openDaySheet(dateKey) {
+        selectedDateKey = dateKey;
+        const dt = parseDateKey(dateKey);
+        document.getElementById('daySheetTitle').textContent =
+          `${dt.getFullYear()}년 ${dt.getMonth() + 1}월 ${dt.getDate()}일 (${WEEKDAYS_KO[dt.getDay()]})`;
+
+        const holBanner = document.getElementById('dayHolidayBanner');
+        const holFull = getHolidayName(dateKey);
+        if (holBanner) {
+          if (holFull) {
+            holBanner.style.display = 'flex';
+            holBanner.textContent = `🇰🇷 ${dateKey} · ${holFull}`;
+          } else {
+            holBanner.style.display = 'none';
+            holBanner.textContent = '';
+          }
+        }
+
+        const parsed = parseShift(state.shifts[dateKey] || '');
+        draftBaseCode = parsed.base;
+        draftMods = new Set(parsed.mods);
+        document.getElementById('daySheetSubtitle').textContent = describeShift(state.shifts[dateKey] || '');
+
+        // Populate overtime hours for selected day
+        const otRec = state.overtimeHours[dateKey] || { hours: 0 };
+        syncOtUi(Number(otRec.hours) || 0);
+
+        closeSchedForm();
+        renderShiftChips();
+        syncModChips();
+        updateDraftPreview();
+        renderDaySchedules();
+        openSheet('daySheetBackdrop');
+      }
+
+      document.getElementById('closeDaySheetBtn').addEventListener('click', () => closeActiveSheet());
+      document.getElementById('toggleAddSchedBtn').addEventListener('click', () => openSchedForm(null));
+      document.getElementById('cancelSchedFormBtn').addEventListener('click', closeSchedForm);
+
+      document.getElementById('saveSchedBtn').addEventListener('click', () => {
+        const title = document.getElementById('schedTitleInput').value.trim();
+        if (!title) {
+          showToast('일정 제목을 입력해 주세요.');
+          document.getElementById('schedTitleInput').focus();
+          return;
+        }
+        const entry = {
+          id: editingSchedId || `ev_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          title,
+          time: document.getElementById('schedTimeInput').value || '18:00',
+          alarmOffset: document.getElementById('schedAlarmSelect').value,
+          memo: document.getElementById('schedMemoInput').value.trim(),
+          color: selectedColorHex
+        };
+        if (!Array.isArray(state.schedules[selectedDateKey])) state.schedules[selectedDateKey] = [];
+        if (editingSchedId) {
+          const i = state.schedules[selectedDateKey].findIndex(e => e.id === editingSchedId);
+          if (i >= 0) state.schedules[selectedDateKey][i] = entry;
+          showToast('일정을 수정했습니다.');
+        } else {
+          state.schedules[selectedDateKey].push(entry);
+          showToast('새 일정을 추가했습니다.');
+        }
+        state.schedules[selectedDateKey].sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+        safeSaveState();
+        closeSchedForm();
+        renderDaySchedules();
+        renderCalendar();
+      });
+
+      document.getElementById('applyDaySheetBtn').addEventListener('click', () => {
+        const finalShift = getDraftShiftString();
+        if (finalShift) state.shifts[selectedDateKey] = finalShift;
+        else delete state.shifts[selectedDateKey];
+
+        const otHours = Math.max(0, Math.min(24, parseFloat(document.getElementById('dayOtInput').value) || 0));
+        if (otHours > 0) {
+          state.overtimeHours[selectedDateKey] = { hours: otHours };
+        } else {
+          delete state.overtimeHours[selectedDateKey];
+        }
+
+        safeSaveState();
+        renderCalendar();
+        closeActiveSheet();
+        showToast('근무 정보를 적용했습니다.');
+      });
+
+      // 2) Photo & Camera Import Modal
+      function openImportSheet() {
+        const tInp = document.getElementById('importTargetNameInput');
+        if (tInp) tInp.value = state.userName || '';
+        // 기본은 2027년 1월, 그 뒤 달을 보고 있으면 보고 있는 달
+        const early = viewYear < 2027;
+        document.getElementById('importYearInput').value = early ? 2027 : viewYear;
+        document.getElementById('importMonthInput').value = early ? 1 : viewMonth;
+        parsedImportMap = {};
+        document.getElementById('parsedPreview').innerHTML = '';
+        document.getElementById('parsedCountLabel').textContent = '파싱된 항목이 여기에 표시됩니다.';
+        openSheet('importSheetBackdrop');
+      }
+
+      function handleSelectedImage(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const wrap = document.getElementById('importPreviewWrap');
+          const img = document.getElementById('importPreviewImg');
+          img.src = e.target.result;
+          img.style.display = 'block';
+          if (wrap) wrap.style.display = 'block';
+          document.getElementById('ocrActionWrap').style.display = 'block';
+          document.getElementById('ocrStatus').textContent =
+            `이미지 선택됨: ${file.name} (사진을 탭하면 확대됩니다). OCR 실행 버튼을 눌러 글자를 인식하세요.`;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function openImageZoom() {
+        const src = document.getElementById('importPreviewImg').src;
+        if (!src) return;
+        document.getElementById('zoomedImg').src = src;
+        document.getElementById('imageZoomBackdrop').classList.add('open');
+      }
+
+      function closeImageZoom() {
+        document.getElementById('imageZoomBackdrop').classList.remove('open');
+      }
+
+      document.getElementById('importPreviewImg').addEventListener('click', openImageZoom);
+      document.getElementById('importPreviewWrap').addEventListener('click', (e) => {
+        if (e.target.id === 'importPreviewWrap' || e.target.id === 'importPreviewImg') openImageZoom();
+      });
+      document.getElementById('closeImageZoomBtn').addEventListener('click', closeImageZoom);
+      document.getElementById('imageZoomBackdrop').addEventListener('click', (e) => {
+        if (e.target.id === 'imageZoomBackdrop') closeImageZoom();
+      });
+
+      document.getElementById('cameraFileInput').addEventListener('change', (e) => handleSelectedImage(e.target.files[0]));
+      document.getElementById('albumFileInput').addEventListener('change', (e) => handleSelectedImage(e.target.files[0]));
+
+      document.getElementById('clearImageBtn').addEventListener('click', () => {
+        const wrap = document.getElementById('importPreviewWrap');
+        if (wrap) wrap.style.display = 'none';
+        document.getElementById('importPreviewImg').style.display = 'none';
+        document.getElementById('importPreviewImg').src = '';
+        document.getElementById('ocrActionWrap').style.display = 'none';
+        document.getElementById('cameraFileInput').value = '';
+        document.getElementById('albumFileInput').value = '';
+        closeImageZoom();
+      });
+
+      function loadTesseract() {
+        if (window.Tesseract) return Promise.resolve(window.Tesseract);
+        if (tesseractLoadingPromise) return tesseractLoadingPromise;
+        tesseractLoadingPromise = new Promise((resolve, reject) => {
+          const s = document.createElement('script');
+          s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+          s.async = true;
+          s.onload = () => window.Tesseract ? resolve(window.Tesseract) : reject(new Error('Tesseract missing'));
+          s.onerror = () => reject(new Error('오프라인 또는 네트워크 제한으로 OCR 엔진을 불러올 수 없습니다.'));
+          document.head.appendChild(s);
+        });
+        return tesseractLoadingPromise;
+      }
+
+      document.getElementById('runOcrBtn').addEventListener('click', async () => {
+        const imgSrc = document.getElementById('importPreviewImg').src;
+        const statusEl = document.getElementById('ocrStatus');
+        if (!imgSrc) return;
+        statusEl.textContent = 'OCR 엔진 불러오는 중...';
+        try {
+          const Tesseract = await loadTesseract();
+          statusEl.textContent = '이미지 분석 중... (최대 10~20초 소요)';
+          const result = await Tesseract.recognize(imgSrc, 'kor+eng', {
+            logger: m => {
+              if (m.status === 'recognizing text') {
+                statusEl.textContent = `글자 인식 중... ${Math.round((m.progress || 0) * 100)}%`;
+              }
+            }
+          });
+          const text = (result && result.data && result.data.text) ? result.data.text : '';
+          statusEl.textContent = 'OCR 인식 완료! 아래 텍스트를 확인하고 적용하세요.';
+          const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+          const targetName = (document.getElementById('importTargetNameInput').value || state.userName || '').trim();
+          const matchedLine = targetName ? lines.find(l => l.replace(/\s+/g, '').includes(targetName.replace(/\s+/g, ''))) : null;
+          document.getElementById('importPasteInput').value = matchedLine || text;
+          parseImportText();
+        } catch (err) {
+          statusEl.textContent = '오프라인 상태이거나 OCR 로딩이 차단되었습니다. 아래 텍스트 붙여넣기 입력란에 근무 코드를 직접 입력해 주세요.';
+        }
+      });
+
+      const VALID_TOKEN_RE = /^(A9|A7|A5|AA|D1|D5|E0|E2|E4|E6|E8|P9|주|무|공|년)[#!\*]*$/i;
+
+      function getValidTokenRegex() {
+        const customCodes = Object.keys(state.legend || {}).map(c => c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+        const all = Array.from(new Set([...Object.keys(FULL_LEGEND_PRESET), ...customCodes, '주', '무', '공', '년']));
+        all.sort((a, b) => b.length - a.length);
+        return new RegExp(`^(${all.join('|')})[#\!\*]*$`, 'i');
+      }
+
+      function parseImportText() {
+        const raw = document.getElementById('importPasteInput').value.trim();
+        const targetName = (document.getElementById('importTargetNameInput').value || state.userName || '').trim();
+        parsedImportMap = {};
+        const preview = document.getElementById('parsedPreview');
+        preview.innerHTML = '';
+
+        if (!raw) {
+          document.getElementById('parsedCountLabel').textContent = '입력된 텍스트가 없습니다.';
+          return;
+        }
+
+        // Save typed target name as userName if user didn't have one yet
+        let matchedRowLabel = '';
+        let workingText = raw;
+        const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        if (targetName && lines.length > 1) {
+          const compactTarget = targetName.replace(/\s+/g, '');
+          const hit = lines.find(l => l.replace(/\s+/g, '').includes(compactTarget));
+          if (hit) {
+            workingText = hit;
+            matchedRowLabel = `${targetName}님 행 자동 매칭됨 · `;
+          }
+        } else if (targetName && lines.length === 1 && lines[0].replace(/\s+/g, '').includes(targetName.replace(/\s+/g, ''))) {
+          matchedRowLabel = `${targetName}님 행 매칭됨 · `;
+        }
+
+        // Build dynamic token regex including any custom shift codes
+        const customCodes = Object.keys(state.legend || {}).map(c => c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+        const allCodes = Array.from(new Set([...Object.keys(FULL_LEGEND_PRESET), ...customCodes, '주', '무', '공', '년']));
+        allCodes.sort((a, b) => b.length - a.length);
+        const codeAlt = allCodes.join('|');
+        const tokenRe = getValidTokenRegex();
+
+        // "31일 E4" → "31 E4" (날짜 글자를 근무 칸으로 세지 않도록)
+        workingText = workingText.replace(/(\d{1,2})\s*일/g, '$1 ');
+
+        // Pattern 1: "1 A9#", "1(화): A9#", "1:A9#"
+        const pairRegex = new RegExp(`(?:^|[^A-Za-z0-9])(\\d{1,2})\\s*(?:\\([일월화수목금토]\\))?\\s*[:=\\-\\s]\\s*(${codeAlt})([#!\\*]*)`, 'gi');
+        let match;
+        while ((match = pairRegex.exec(workingText)) !== null) {
+          const day = parseInt(match[1], 10);
+          if (day >= 1 && day <= 31) {
+            parsedImportMap[day] = match[2].toUpperCase() + (match[3] || '');
+          }
+        }
+
+        const pairFound = Object.keys(parsedImportMap).length > 0;
+        const badDays = [];
+        // Fallback Pattern 2: sequential tokens (e.g. multi-employee row "김우영 A9# A7# E0 ...")
+        if (Object.keys(parsedImportMap).length === 0) {
+          const tokens = workingText.split(/[\s,|\/\t]+/).map(t => t.trim()).filter(Boolean);
+          let dayIdx = 1;
+          for (const tok of tokens) {
+            if (dayIdx > 31) break;
+            if (tokenRe.test(tok)) parsedImportMap[dayIdx++] = tok.toUpperCase();
+            else if (dayIdx > 1) badDays.push(dayIdx++); // keep the date slot
+          }
+        }
+
+        const keys = Object.keys(parsedImportMap).map(Number).sort((a, b) => a - b);
+        document.getElementById('parsedCountLabel').textContent =
+          keys.length > 0
+            ? `${matchedRowLabel}${keys.length}일치 근무 코드가 인식되었습니다.${badDays.length ? ` ⚠ 확인 필요(비워 둠): ${badDays.join(', ')}일` : ''}${!pairFound && targetName && lines.length > 1 && !matchedRowLabel ? ' ⚠ 이름을 찾지 못했습니다. 다른 사람 근무가 섞였는지 확인하세요.' : ''}`
+            : '인식된 근무 코드가 없습니다. 이름 또는 형식(예: 홍길동 A9# A7# E0 ...)을 확인하세요.';
+
+        keys.forEach(d => {
+          const code = parsedImportMap[d];
+          const p = parseShift(code);
+          const chip = document.createElement('div');
+          chip.className = `parsed-chip ${getShiftClass(p.base)}`;
+          chip.textContent = `${d}일 ${p.raw}`;
+          preview.appendChild(chip);
+        });
+      }
+
+      document.getElementById('parseTextBtn').addEventListener('click', () => {
+        parseImportText();
+        const cnt = Object.keys(parsedImportMap).length;
+        const raw = document.getElementById('importPasteInput').value.trim();
+        if (!raw) {
+          showToast('아래 입력란에 근무 코드를 먼저 입력해 주세요.');
+          document.getElementById('importPasteInput').focus();
+          return;
+        }
+        if (cnt > 0) {
+          showToast(`${cnt}일치 근무 코드를 미리보기로 불러왔습니다.`);
+          document.getElementById('parsedPreview').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        } else {
+          showToast('인식된 근무 코드가 없습니다. 예: 1 A9#, 2 A7#');
+        }
+      });
+      document.getElementById('importPasteInput').addEventListener('input', parseImportText);
+
+      document.getElementById('applyImportBtn').addEventListener('click', () => {
+        if (Object.keys(parsedImportMap).length === 0) {
+          parseImportText();
+        }
+        const keys = Object.keys(parsedImportMap).map(Number);
+        if (keys.length === 0) {
+          closeActiveSheet();
+          return;
+        }
+        const typedTarget = (document.getElementById('importTargetNameInput').value || '').trim();
+        if (typedTarget && !state.userName) {
+          state.userName = typedTarget;
+          state.onboardDismissed = true;
+        }
+        const ty = Math.min(2040, Math.max(2020, parseInt(document.getElementById('importYearInput').value, 10) || viewYear));
+        const tm = Math.min(12, Math.max(1, parseInt(document.getElementById('importMonthInput').value, 10) || viewMonth));
+        const maxDay = new Date(ty, tm, 0).getDate();
+        let applied = 0;
+        keys.forEach(d => {
+          if (d >= 1 && d <= maxDay) {
+            state.shifts[makeDateKey(ty, tm, d)] = parsedImportMap[d];
+            applied++;
+          }
+        });
+        viewYear = ty;
+        viewMonth = tm;
+        safeSaveState();
+        renderCalendar();
+        closeActiveSheet();
+        showToast(`${ty}년 ${tm}월 근무 ${applied}건을 적용했습니다.`);
+      });
+
+      document.getElementById('closeImportSheetBtn').addEventListener('click', () => closeActiveSheet());
+
+      // 3) Settings Bottom Sheet (with delete/add shift codes & unused cleanup)
+      function renderLegendEditor() {
+        const wrap = document.getElementById('legendEditGrid');
+        wrap.innerHTML = '';
+        const codes = Object.keys(state.legend);
+        if (codes.length === 0) {
+          wrap.innerHTML = '<div style="font-size:12px;color:var(--text-muted);padding:6px 0;">등록된 근무코드가 없습니다. 아래에서 추가하거나 전체 복원을 눌러 주세요.</div>';
+          return;
+        }
+        codes.forEach(code => {
+          const uses = getShiftUsageCount(code, false);
+          const item = document.createElement('div');
+          item.className = 'legend-edit-row';
+          item.innerHTML = `
+            <span class="legend-code ${getShiftClass(code)}">${escapeHtml(code)}</span>
+            <input type="text" data-lcode="${escapeHtml(code)}" value="${escapeHtml(state.legend[code])}" aria-label="${escapeHtml(code)} 시간" />
+            <span class="legend-usage ${uses > 0 ? 'used' : ''}">${uses}회</span>
+            <button type="button" class="btn-trash" data-delcode="${escapeHtml(code)}" title="${escapeHtml(code)} 코드 삭제" aria-label="${escapeHtml(code)} 삭제">🗑</button>
+          `;
+          item.querySelector('[data-delcode]').addEventListener('click', () => {
+            const removedTime = state.legend[code];
+            delete state.legend[code];
+            safeSaveState();
+            renderLegendEditor();
+            showToast(`${code} 근무코드를 삭제했습니다.`, () => {
+              state.legend[code] = removedTime;
+              safeSaveState();
+              renderLegendEditor();
+              showToast(`${code} 코드를 복구했습니다.`);
+            });
+          });
+          wrap.appendChild(item);
+        });
+      }
+
+      function syncSettingsUi() {
+        const nameInp = document.getElementById('settingsUserNameInput');
+        if (nameInp) nameInp.value = state.userName || '';
+        document.getElementById('shiftAlarmToggle').checked = !!state.settings.shiftAlarmEnabled;
+        document.getElementById('voiceEnabledToggle').checked = !!state.settings.voiceEnabled;
+        const lead = parseInt(state.settings.shiftLeadMinutes, 10) || 60;
+        document.getElementById('customLeadInput').value = lead;
+        document.querySelectorAll('#leadPresetRow .preset-chip').forEach(btn => {
+          btn.classList.toggle('active', parseInt(btn.dataset.min, 10) === lead);
+        });
+
+        const sDef = parseInt(state.settings.schedDefaultOffset, 10);
+        document.querySelectorAll('#schedDefaultPresetRow .preset-chip').forEach(btn => {
+          btn.classList.toggle('active', parseInt(btn.dataset.smin, 10) === sDef);
+        });
+      }
+
+      function openSettingsSheet() {
+        syncSettingsUi();
+        renderLegendEditor();
+        openSheet('settingsSheetBackdrop');
+      }
+
+      document.querySelectorAll('#leadPresetRow .preset-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const m = parseInt(btn.dataset.min, 10);
+          document.getElementById('customLeadInput').value = m;
+          document.querySelectorAll('#leadPresetRow .preset-chip').forEach(b => {
+            b.classList.toggle('active', b === btn);
+          });
+        });
+      });
+
+      document.getElementById('customLeadInput').addEventListener('input', (e) => {
+        const v = parseInt(e.target.value, 10);
+        document.querySelectorAll('#leadPresetRow .preset-chip').forEach(b => {
+          b.classList.toggle('active', parseInt(b.dataset.min, 10) === v);
+        });
+      });
+
+      document.querySelectorAll('#schedDefaultPresetRow .preset-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#schedDefaultPresetRow .preset-chip').forEach(b => {
+            b.classList.toggle('active', b === btn);
+          });
+        });
+      });
+
+      document.getElementById('resetLegendBtn').addEventListener('click', () => {
+        const prev = Object.assign({}, state.legend);
+        state.legend = Object.assign({}, FULL_LEGEND_PRESET);
+        safeSaveState();
+        renderLegendEditor();
+        showToast('전체 근무코드를 복원했습니다.', () => {
+          state.legend = prev;
+          safeSaveState();
+          renderLegendEditor();
+        });
+      });
+
+      document.getElementById('cleanUnusedCodesBtn').addEventListener('click', () => {
+        const prev = Object.assign({}, state.legend);
+        const removed = [];
+        Object.keys(state.legend).forEach(code => {
+          if (getShiftUsageCount(code, false) === 0) {
+            removed.push(code);
+            delete state.legend[code];
+          }
+        });
+        if (removed.length === 0) {
+          showToast('삭제할 미사용 근무코드가 없습니다.');
+          return;
+        }
+        safeSaveState();
+        renderLegendEditor();
+        showToast(`미사용 코드 ${removed.length}개(${removed.join(', ')})를 삭제했습니다.`, () => {
+          state.legend = prev;
+          safeSaveState();
+          renderLegendEditor();
+          showToast('삭제한 코드를 복구했습니다.');
+        });
+      });
+
+      document.getElementById('addCodeBtn').addEventListener('click', () => {
+        const code = document.getElementById('newCodeInput').value.trim().toUpperCase();
+        const time = document.getElementById('newCodeTimeInput').value.trim() || '09:00~18:00';
+        if (!code) {
+          showToast('추가할 코드명을 입력해 주세요.');
+          document.getElementById('newCodeInput').focus();
+          return;
+        }
+        state.legend[code] = time;
+        document.getElementById('newCodeInput').value = '';
+        document.getElementById('newCodeTimeInput').value = '';
+        safeSaveState();
+        renderLegendEditor();
+        showToast(`${code} (${time}) 코드를 추가했습니다.`);
+      });
+
+      document.getElementById('testAlarmBtn').addEventListener('click', () => {
+        const lead = Math.max(1, parseInt(document.getElementById('customLeadInput').value, 10) || 60);
+        state.settings.voiceEnabled = document.getElementById('voiceEnabledToggle').checked;
+        const msgTitle = `알람 미리 보기 · 출근 ${lead}분 전`;
+        const msgSub = state.settings.voiceEnabled
+          ? '상단 배너 · 차임벨 · 한국어 음성 안내 · 진동 테스트 중'
+          : '상단 배너 · 차임벨 · 진동 테스트 중 (음성 꺼짐)';
+        triggerAlarm(
+          msgTitle,
+          msgSub,
+          `출근 ${lead}분 전입니다. 알람 테스트가 정상 작동 중입니다.`
+        );
+        const statusEl = document.getElementById('alarmTestStatus');
+        if (statusEl) {
+          statusEl.style.display = 'block';
+          statusEl.textContent = `✓ 미리 보기 실행됨: "${msgTitle}" (상단 배너의 [닫기 / 중지] 버튼으로 종료)`;
+        }
+      });
+
+      document.getElementById('exportJsonBtn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `월간스케쥴_${state.userName ? state.userName + '_' : ''}백업_${toDateKey(new Date())}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('JSON 백업 파일을 저장했습니다.');
+      });
+
+      document.getElementById('copyJsonBtn').addEventListener('click', () => {
+        const txt = JSON.stringify(state, null, 2);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(() => showToast('백업 JSON을 복사했습니다.')).catch(() => fallbackCopy(txt));
+        } else {
+          fallbackCopy(txt);
+        }
+      });
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('백업 JSON을 복사했습니다.');
+        } catch (e) {
+          showToast('복사에 실패했습니다. 파일 저장을 이용해 주세요.');
+        }
+        document.body.removeChild(ta);
+      }
+
+      document.getElementById('importJsonInput').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (!parsed || typeof parsed !== 'object') throw new Error('Invalid JSON');
+            const base = DEFAULT_STATE();
+            state = {
+              theme: parsed.theme === 'dark' ? 'dark' : 'light',
+              userName: typeof parsed.userName === 'string' ? parsed.userName : '',
+              onboardDismissed: !!parsed.onboardDismissed,
+              shifts: parsed.shifts || {},
+              memos: parsed.memos || {},
+              overtimeHours: parsed.overtimeHours || {},
+              schedules: parsed.schedules || {},
+              legend: (parsed.legend && typeof parsed.legend === 'object') ? parsed.legend : Object.assign({}, DEFAULT_LEGEND),
+              settings: Object.assign({}, base.settings, parsed.settings || {}),
+              firedAlarms: parsed.firedAlarms || {}
+            };
+            safeSaveState();
+            applyTheme();
+            renderLegend();
+            renderCalendar();
+            syncSettingsUi();
+            renderLegendEditor();
+            showToast('JSON 백업을 복원했습니다.');
+          } catch (err) {
+            showToast('올바른 JSON 백업 파일이 아닙니다.');
+          }
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('openResetMonthBtn').addEventListener('click', () => {
+        const box = document.getElementById('resetMonthConfirmBox');
+        document.getElementById('resetMonthConfirmText').textContent =
+          `${viewYear}년 ${viewMonth}월의 근무코드와 연장시간을 모두 비우시겠습니까? (개인 일정은 유지됩니다)`;
+        box.style.display = box.style.display === 'block' ? 'none' : 'block';
+      });
+      document.getElementById('cancelResetMonthBtn').addEventListener('click', () => {
+        document.getElementById('resetMonthConfirmBox').style.display = 'none';
+      });
+      document.getElementById('confirmResetMonthBtn').addEventListener('click', () => {
+        const prefix = `${viewYear}-${pad2(viewMonth)}-`;
+        const backupShifts = Object.assign({}, state.shifts);
+        const backupOt = Object.assign({}, state.overtimeHours);
+        let removedCount = 0;
+        Object.keys(state.shifts).forEach(k => {
+          if (k.startsWith(prefix)) { delete state.shifts[k]; removedCount++; }
+        });
+        Object.keys(state.overtimeHours).forEach(k => {
+          if (k.startsWith(prefix)) { delete state.overtimeHours[k]; }
+        });
+        document.getElementById('resetMonthConfirmBox').style.display = 'none';
+        safeSaveState();
+        renderCalendar();
+        if (typeof renderLegendEditor === 'function') renderLegendEditor();
+        showToast(`${viewYear}년 ${viewMonth}월 근무 ${removedCount}건을 초기화했습니다.`, () => {
+          state.shifts = backupShifts;
+          state.overtimeHours = backupOt;
+          safeSaveState();
+          renderCalendar();
+          if (typeof renderLegendEditor === 'function') renderLegendEditor();
+          showToast('초기화 이전 근무를 복구했습니다.');
+        });
+      });
+
+      document.getElementById('resetAllDataBtn').addEventListener('click', () => {
+        if (!window.confirm('모든 근무·일정·설정을 지울까요?')) return;
+        const prev = JSON.stringify(state);
+        state = DEFAULT_STATE();
+        safeSaveState();
+        applyTheme();
+        renderLegend();
+        renderCalendar();
+        syncSettingsUi();
+        renderLegendEditor();
+        showToast('앱 데이터를 초기(빈 달력) 상태로 복원했습니다.', () => {
+          state = JSON.parse(prev);
+          safeSaveState();
+          applyTheme();
+          renderLegend();
+          renderCalendar();
+          showToast('복원 이전 데이터로 되돌렸습니다.');
+        });
+      });
+
+      document.getElementById('applySettingsBtn').addEventListener('click', () => {
+        const nameInp = document.getElementById('settingsUserNameInput');
+        if (nameInp) {
+          state.userName = nameInp.value.trim();
+          if (state.userName) state.onboardDismissed = true;
+        }
+        state.settings.shiftAlarmEnabled = document.getElementById('shiftAlarmToggle').checked;
+        state.settings.voiceEnabled = document.getElementById('voiceEnabledToggle').checked;
+        const lead = parseInt(document.getElementById('customLeadInput').value, 10);
+        state.settings.shiftLeadMinutes = isNaN(lead) ? 60 : Math.min(720, Math.max(1, lead));
+        const activeSchedBtn = document.querySelector('#schedDefaultPresetRow .preset-chip.active');
+        if (activeSchedBtn) {
+          state.settings.schedDefaultOffset = parseInt(activeSchedBtn.dataset.smin, 10);
+        }
+        document.querySelectorAll('[data-lcode]').forEach(inp => {
+          const v = inp.value.trim();
+          if (v) state.legend[inp.dataset.lcode] = v;
+        });
+        safeSaveState();
+        renderLegend();
+        renderCalendar();
+        closeActiveSheet();
+        showToast('설정을 적용했습니다.');
+      });
+
+      document.getElementById('closeSettingsSheetBtn').addEventListener('click', () => closeActiveSheet());
+
+      // Header / Dock Event Bindings
+      document.getElementById('themeToggleBtn').addEventListener('click', () => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        applyTheme();
+        safeSaveState();
+      });
+
+      document.getElementById('dockSettingsBtn').addEventListener('click', openSettingsSheet);
+      document.getElementById('alarmStatusChip').addEventListener('click', openSettingsSheet);
+      document.getElementById('dockImportBtn').addEventListener('click', openImportSheet);
+      document.getElementById('dockAddTodayBtn').addEventListener('click', () => {
+        openDaySheet(selectedDateKey);
+        openSchedForm(null);
+        setTimeout(() => {
+          const card = document.getElementById('schedFormCard');
+          if (card) card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }, 240);
+      });
+
+      document.getElementById('prevMonthBtn').addEventListener('click', () => {
+        viewMonth--;
+        if (viewMonth < 1) { viewMonth = 12; viewYear--; }
+        renderCalendar();
+      });
+      document.getElementById('nextMonthBtn').addEventListener('click', () => {
+        viewMonth++;
+        if (viewMonth > 12) { viewMonth = 1; viewYear++; }
+        renderCalendar();
+      });
+      document.getElementById('jumpTodayBtn').addEventListener('click', () => {
+        const now = new Date();
+        viewYear = now.getFullYear();
+        viewMonth = now.getMonth() + 1;
+        selectedDateKey = toDateKey(now);
+        renderCalendar();
+      });
+
+
+      // Swipe left/right to change month
+      let touchStart = null;
+      const calEl = document.getElementById('calGrid');
+      calEl.addEventListener('touchstart', (e) => {
+        touchStart = e.touches.length === 1 ? e.touches[0] : null;
+      }, { passive: true });
+      calEl.addEventListener('touchend', (e) => {
+        if (!touchStart) return;
+        const dx = e.changedTouches[0].clientX - touchStart.clientX;
+        const dy = e.changedTouches[0].clientY - touchStart.clientY;
+        touchStart = null;
+        if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+        document.getElementById(dx < 0 ? 'nextMonthBtn' : 'prevMonthBtn').click();
+      }, { passive: true });
+
+      // Init
+      applyTheme();
+      renderLegend();
+      renderCalendar();
+      startClockSync();
+    })();
+  </script>
+  <script>
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
