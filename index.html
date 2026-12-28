@@ -1621,8 +1621,7 @@
           <div id="shiftChipGrid" class="chip-grid"></div>
           <div class="mod-row">
             <button type="button" class="mod-chip" data-mod="#"># 연장</button>
-            <button type="button" class="mod-chip" data-mod="!">! 특이/주의</button>
-            <button type="button" class="mod-chip" data-mod="*">* 무출</button>
+            <button type="button" class="mod-chip" data-mod="!">! 무출</button>
           </div>
 
         </div>
@@ -2009,7 +2008,7 @@
       const WEEKDAYS_KO = ['일', '월', '화', '수', '목', '금', '토'];
       const OFF_CODES = new Set(['주', '무', '공', '년']);
       const OFF_LABELS = { '주': '주휴', '무': '무급/비번', '공': '공휴', '년': '연차' };
-      const MOD_LABELS = { '#': '연장', '!': '주의/특이', '*': '무출' };
+      const MOD_LABELS = { '#': '연장', '!': '무출' };
 
       // Full reference legend (used for '전체 복원' and OCR lookup)
       const FULL_LEGEND_PRESET = {
@@ -2142,7 +2141,6 @@
         const mods = [];
         if (s.includes('#')) mods.push('#');
         if (s.includes('!')) mods.push('!');
-        if (s.includes('*')) mods.push('*');
         const base = s.replace(/[#!*]/g, '');
         return { base, mods, raw: base + mods.join('') };
       }
@@ -2697,7 +2695,7 @@
 
       function getDraftShiftString() {
         if (!draftBaseCode) return '';
-        const orderedMods = ['#', '!', '*'].filter(m => draftMods.has(m));
+        const orderedMods = ['#', '!'].filter(m => draftMods.has(m));
         return draftBaseCode + orderedMods.join('');
       }
 
